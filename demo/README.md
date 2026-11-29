@@ -7,7 +7,7 @@ sau đó cắt ghép title/outro. Mỗi video đi theo một mạch: **hành vi 
 |---|---|---|
 | `scenario2_ssh_alerts_final.mp4` | 1:53 | 6 lần dò mật khẩu SSH → `Failed password` trong auth.log → alert `ET SCAN Potential SSH Scan` → **giao diện SOC: Alerts + Hunt** → pcap chỉ thấy banner (0 chuỗi mật khẩu) |
 | `scenario3_web_alerts_final.mp4` | 1:59 | 4 nhóm request scanner (path traversal, `.env`, sqlmap, Log4j JNDI) → alert ET thật → **giao diện SOC: Alerts + Hunt** → pcap chứa payload |
-| `scenario4_windows_sysmon_final.mp4` | 1:19 | quay trên máy Windows thật: hostname/whoami → lệnh marker → **Sysmon Event ID 1** (UtcTime, user, parent, SHA256) → trang Fleet của agent |
+| `scenario4_windows_sysmon_final.mp4` | 0:51 | quay trên máy Windows thật: marker → **Sysmon Event ID 1** → thẻ phân biệt hai hành vi → **alert EDR** (Get-CimInstance AntiVirusProduct) → **Hunt trên SOC** (`event.code:1`) |
 | `scenario5_file_transfer_final.mp4` | 1:20 | SHA256 khớp hai đầu, rồi `zeek.http` + `zeek.file` |
 | `scenario6_honeypot_final.mp4` | 1:13 | kết nối tới canary 2222/8081, log OpenCanary `logtype 4000`, rồi Zeek |
 

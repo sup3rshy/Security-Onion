@@ -338,7 +338,7 @@ Toàn bộ request đều vô hại với máy chủ (trả 400/404/200), **khô
 | Command line | `powershell.exe -NoProfile -Command "Write-Output 'SO-LAB-POWERSHELL-MARKER-2026'"` |
 | Alert EDR | **Suspicious Security Product Enumeration** (Malicious Behavior Prevention), 08:57:13Z và 09:12:14Z, host `desktop-a0iftcs`, process `powershell.exe`, `event.action: rule_detection` |
 | Hunt trên SOC | `event.code:1 AND process.command_line:*SO-LAB-POWERSHELL*` → **1** kết quả |
-| Clip | `demo/scenario4_windows_sysmon_final.mp4` (1:19) |
+| Clip | `demo/scenario4_windows_sysmon_final.mp4` (0:51) |
 
 **Năm lỗi hạ tầng đã gặp:**
 
@@ -444,7 +444,7 @@ bằng slide), sau đó ghép title/outro. Mỗi video đi theo một mạch: **
 |---|---|---|
 | `demo/final/scenario2_ssh_alerts_final.mp4` | 1:53 | 6 lần dò mật khẩu → alert `ET SCAN Potential SSH Scan` (sid 2001219) → **UI SOC: Alerts + Hunt** → pcap chỉ có banner, 0 chuỗi mật khẩu |
 | `demo/final/scenario3_web_alerts_final.mp4` | 1:59 | 4 nhóm request scanner → alert ET thật → **UI SOC: Alerts + Hunt query** → pcap chứa payload JNDI |
-| `demo/scenario4_windows_sysmon_final.mp4` | 1:10 | Windows thật: hostname/whoami → lệnh marker → **Sysmon Event ID 1** (UtcTime, user, parent, SHA256) → Fleet agent |
+| `demo/scenario4_windows_sysmon_final.mp4` | 0:51 | Windows thật: marker → **Sysmon Event ID 1** → **Hunt trên SOC** (`event.code:1`) → **alert EDR** (Suspicious Security Product Enumeration) |
 | `demo/scenario5_file_transfer_final.mp4` | 1:20 | SHA256 khớp hai đầu → `zeek.http` + `zeek.file` |
 | `demo/scenario6_honeypot_final.mp4` | 1:13 | kết nối tới canary 2222/8081 → log OpenCanary `logtype 4000` → Zeek |
 
