@@ -1,0 +1,319 @@
+{
+ "generated_at": "2026-11-29",
+ "filter": "suricata alert rule.name:*SSH*, destination 192.168.100.188, since 2026-11-29T06:30Z",
+ "total": 3,
+ "alerts": [
+  {
+   "log": {
+    "file": {
+     "inode": "134763099",
+     "path": "/nsm/suricata/eve-2026-11-29-07:04.json",
+     "device_id": "64514"
+    },
+    "offset": 132588,
+    "id": {
+     "uid": "1680988725124773"
+    }
+   },
+   "elastic_agent": {
+    "id": "de6496ba-38b5-4ab2-b740-47f254999884",
+    "version": "9.4.5",
+    "snapshot": false
+   },
+   "destination": {
+    "port": 22,
+    "ip": "192.168.100.188"
+   },
+   "rule": {
+    "severity": 2,
+    "reference": "https://community.emergingthreats.net",
+    "rev": 7,
+    "metadata": {
+     "updated_at": [
+      "2019_07_26"
+     ],
+     "confidence": [
+      "Medium"
+     ],
+     "created_at": [
+      "2010_07_30"
+     ],
+     "signature_severity": [
+      "Informational"
+     ]
+    },
+    "gid": 1,
+    "name": "ET SCAN Potential SSH Scan OUTBOUND",
+    "ruleset": "Emerging Threats",
+    "action": "allowed",
+    "rule": "alert tcp $HOME_NET any -> $EXTERNAL_NET 22 (msg:\"ET SCAN Potential SSH Scan OUTBOUND\"; flow:to_server; flags:S,12; threshold: type threshold, track by_src, count 5, seconds 120; reference:url,en.wikipedia.org/wiki/Brute_force_attack; classtype:attempted-recon; sid:2003068; rev:7; metadata:created_at 2010_07_30, confidence Medium, signature_severity Informational, updated_at 2019_07_26;)",
+    "category": "Attempted Information Leak",
+    "uuid": "2003068"
+   },
+   "source": {
+    "port": 53766,
+    "ip": "192.168.100.50"
+   },
+   "message": "{\"timestamp\":\"2026-11-29T07:34:53.981209+0000\",\"flow_id\":1680988725124773,\"in_iface\":\"bond0\",\"event_type\":\"alert\",\"src_ip\":\"192.168.100.50\",\"src_port\":53766,\"dest_ip\":\"192.168.100.188\",\"dest_port\":22,\"proto\":\"TCP\",\"ip_v\":4,\"pkt_src\":\"wire/pcap\",\"community_id\":\"1:6zXOERNjzy9/yElDFxzAvZtl404=\",\"alert\":{\"action\":\"allowed\",\"gid\":1,\"signature_id\":2003068,\"rev\":7,\"signature\":\"ET SCAN Potential SSH Scan OUTBOUND\",\"category\":\"Attempted Information Leak\",\"severity\":2,\"metadata\":{\"confidence\":[\"Medium\"],\"created_at\":[\"2010_07_30\"],\"signature_severity\":[\"Informational\"],\"updated_at\":[\"2019_07_26\"]},\"rule\":\"alert tcp $HOME_NET any -> $EXTERNAL_NET 22 (msg:\\\"ET SCAN Potential SSH Scan OUTBOUND\\\"; flow:to_server; flags:S,12; threshold: type threshold, track by_src, count 5, seconds 120; reference:url,en.wikipedia.org/wiki/Brute_force_attack; classtype:attempted-recon; sid:2003068; rev:7; metadata:created_at 2010_07_30, confidence Medium, signature_severity Informational, updated_at 2019_07_26;)\"},\"direction\":\"to_server\",\"stream\":0,\"packet\":\"AAwpi9YuAAwpQoH0CABFAAA8EiRAAEAG3ljAqGQywKhkvNIGABbB99ABAAAAAKAC+vAgGAAAAgQFtAQCCAopb1UwAAAAAAEDAwk=\",\"packet_info\":{\"linktype\":1,\"linktype_name\":\"EN10MB\"},\"capture_file\":\"/nsm/suripcap/1/so-pcap.1795826479\"}",
+   "network": {
+    "community_id": "1:6zXOERNjzy9/yElDFxzAvZtl404=",
+    "transport": "tcp",
+    "packet_source": "wire/pcap",
+    "private_ip": [
+     "192.168.100.50",
+     "192.168.100.188"
+    ]
+   },
+   "tags": [
+    "alert",
+    "alert"
+   ],
+   "input": {
+    "type": "filestream"
+   },
+   "observer": {
+    "ingress": {
+     "interface": {
+      "name": "bond0"
+     }
+    },
+    "name": "shyonion"
+   },
+   "@timestamp": "2026-11-29T07:34:53.981Z",
+   "ecs": {
+    "version": "8.0.0"
+   },
+   "related": {
+    "ip": [
+     "192.168.100.50",
+     "192.168.100.188"
+    ]
+   },
+   "data_stream": {
+    "namespace": "so",
+    "type": "logs",
+    "dataset": "suricata"
+   },
+   "suricata": {
+    "capture_file": "/nsm/suripcap/1/so-pcap.1795826479"
+   },
+   "event": {
+    "severity": 2,
+    "agent_id_status": "missing",
+    "ingested": "2026-11-29T07:35:10Z",
+    "module": "suricata",
+    "category": "network",
+    "dataset": "suricata.alert",
+    "severity_label": "medium"
+   }
+  },
+  {
+   "log": {
+    "file": {
+     "inode": "134763099",
+     "path": "/nsm/suricata/eve-2026-11-29-07:04.json",
+     "device_id": "64514"
+    },
+    "offset": 130105,
+    "id": {
+     "uid": "1294434785972085"
+    }
+   },
+   "elastic_agent": {
+    "id": "de6496ba-38b5-4ab2-b740-47f254999884",
+    "version": "9.4.5",
+    "snapshot": false
+   },
+   "destination": {
+    "port": 22,
+    "ip": "192.168.100.188"
+   },
+   "rule": {
+    "severity": 2,
+    "reference": "https://community.emergingthreats.net",
+    "rev": 20,
+    "metadata": {
+     "updated_at": [
+      "2019_07_26"
+     ],
+     "confidence": [
+      "Medium"
+     ],
+     "created_at": [
+      "2010_07_30"
+     ],
+     "signature_severity": [
+      "Informational"
+     ]
+    },
+    "gid": 1,
+    "name": "ET SCAN Potential SSH Scan",
+    "ruleset": "Emerging Threats",
+    "action": "allowed",
+    "rule": "alert tcp $EXTERNAL_NET any -> $HOME_NET 22 (msg:\"ET SCAN Potential SSH Scan\"; flow:to_server; flags:S,12; threshold: type both, track by_src, count 5, seconds 120; reference:url,en.wikipedia.org/wiki/Brute_force_attack; classtype:attempted-recon; sid:2001219; rev:20; metadata:created_at 2010_07_30, confidence Medium, signature_severity Informational, updated_at 2019_07_26;)",
+    "category": "Attempted Information Leak",
+    "uuid": "2001219"
+   },
+   "source": {
+    "port": 32920,
+    "ip": "192.168.100.50"
+   },
+   "message": "{\"timestamp\":\"2026-11-29T07:33:24.956744+0000\",\"flow_id\":1294434785972085,\"in_iface\":\"bond0\",\"event_type\":\"alert\",\"src_ip\":\"192.168.100.50\",\"src_port\":32920,\"dest_ip\":\"192.168.100.188\",\"dest_port\":22,\"proto\":\"TCP\",\"ip_v\":4,\"pkt_src\":\"wire/pcap\",\"community_id\":\"1:6SM8lg8v7RmTXS4Paq5DQ9p3ZA0=\",\"alert\":{\"action\":\"allowed\",\"gid\":1,\"signature_id\":2001219,\"rev\":20,\"signature\":\"ET SCAN Potential SSH Scan\",\"category\":\"Attempted Information Leak\",\"severity\":2,\"metadata\":{\"confidence\":[\"Medium\"],\"created_at\":[\"2010_07_30\"],\"signature_severity\":[\"Informational\"],\"updated_at\":[\"2019_07_26\"]},\"rule\":\"alert tcp $EXTERNAL_NET any -> $HOME_NET 22 (msg:\\\"ET SCAN Potential SSH Scan\\\"; flow:to_server; flags:S,12; threshold: type both, track by_src, count 5, seconds 120; reference:url,en.wikipedia.org/wiki/Brute_force_attack; classtype:attempted-recon; sid:2001219; rev:20; metadata:created_at 2010_07_30, confidence Medium, signature_severity Informational, updated_at 2019_07_26;)\"},\"direction\":\"to_server\",\"stream\":0,\"packet\":\"AAwpi9YuAAwpQoH0CABFAAA82rVAAEAGFcfAqGQywKhkvICYABYUzI2iAAAAAKAC+vAE/wAAAgQFtAQCCAr1FuWaAAAAAAEDAwk=\",\"packet_info\":{\"linktype\":1,\"linktype_name\":\"EN10MB\"},\"capture_file\":\"/nsm/suripcap/1/so-pcap.1795826479\"}",
+   "network": {
+    "community_id": "1:6SM8lg8v7RmTXS4Paq5DQ9p3ZA0=",
+    "transport": "tcp",
+    "packet_source": "wire/pcap",
+    "private_ip": [
+     "192.168.100.50",
+     "192.168.100.188"
+    ]
+   },
+   "tags": [
+    "alert",
+    "alert"
+   ],
+   "input": {
+    "type": "filestream"
+   },
+   "observer": {
+    "ingress": {
+     "interface": {
+      "name": "bond0"
+     }
+    },
+    "name": "shyonion"
+   },
+   "@timestamp": "2026-11-29T07:33:24.956Z",
+   "ecs": {
+    "version": "8.0.0"
+   },
+   "related": {
+    "ip": [
+     "192.168.100.50",
+     "192.168.100.188"
+    ]
+   },
+   "data_stream": {
+    "namespace": "so",
+    "type": "logs",
+    "dataset": "suricata"
+   },
+   "suricata": {
+    "capture_file": "/nsm/suripcap/1/so-pcap.1795826479"
+   },
+   "event": {
+    "severity": 2,
+    "agent_id_status": "missing",
+    "ingested": "2026-11-29T07:33:29Z",
+    "module": "suricata",
+    "category": "network",
+    "dataset": "suricata.alert",
+    "severity_label": "medium"
+   }
+  },
+  {
+   "log": {
+    "file": {
+     "inode": "134763099",
+     "path": "/nsm/suricata/eve-2026-11-29-07:04.json",
+     "device_id": "64514"
+    },
+    "offset": 131336,
+    "id": {
+     "uid": "1294434785972085"
+    }
+   },
+   "elastic_agent": {
+    "id": "de6496ba-38b5-4ab2-b740-47f254999884",
+    "version": "9.4.5",
+    "snapshot": false
+   },
+   "destination": {
+    "port": 22,
+    "ip": "192.168.100.188"
+   },
+   "rule": {
+    "severity": 2,
+    "reference": "https://community.emergingthreats.net",
+    "rev": 7,
+    "metadata": {
+     "updated_at": [
+      "2019_07_26"
+     ],
+     "confidence": [
+      "Medium"
+     ],
+     "created_at": [
+      "2010_07_30"
+     ],
+     "signature_severity": [
+      "Informational"
+     ]
+    },
+    "gid": 1,
+    "name": "ET SCAN Potential SSH Scan OUTBOUND",
+    "ruleset": "Emerging Threats",
+    "action": "allowed",
+    "rule": "alert tcp $HOME_NET any -> $EXTERNAL_NET 22 (msg:\"ET SCAN Potential SSH Scan OUTBOUND\"; flow:to_server; flags:S,12; threshold: type threshold, track by_src, count 5, seconds 120; reference:url,en.wikipedia.org/wiki/Brute_force_attack; classtype:attempted-recon; sid:2003068; rev:7; metadata:created_at 2010_07_30, confidence Medium, signature_severity Informational, updated_at 2019_07_26;)",
+    "category": "Attempted Information Leak",
+    "uuid": "2003068"
+   },
+   "source": {
+    "port": 32920,
+    "ip": "192.168.100.50"
+   },
+   "message": "{\"timestamp\":\"2026-11-29T07:33:24.956744+0000\",\"flow_id\":1294434785972085,\"in_iface\":\"bond0\",\"event_type\":\"alert\",\"src_ip\":\"192.168.100.50\",\"src_port\":32920,\"dest_ip\":\"192.168.100.188\",\"dest_port\":22,\"proto\":\"TCP\",\"ip_v\":4,\"pkt_src\":\"wire/pcap\",\"community_id\":\"1:6SM8lg8v7RmTXS4Paq5DQ9p3ZA0=\",\"alert\":{\"action\":\"allowed\",\"gid\":1,\"signature_id\":2003068,\"rev\":7,\"signature\":\"ET SCAN Potential SSH Scan OUTBOUND\",\"category\":\"Attempted Information Leak\",\"severity\":2,\"metadata\":{\"confidence\":[\"Medium\"],\"created_at\":[\"2010_07_30\"],\"signature_severity\":[\"Informational\"],\"updated_at\":[\"2019_07_26\"]},\"rule\":\"alert tcp $HOME_NET any -> $EXTERNAL_NET 22 (msg:\\\"ET SCAN Potential SSH Scan OUTBOUND\\\"; flow:to_server; flags:S,12; threshold: type threshold, track by_src, count 5, seconds 120; reference:url,en.wikipedia.org/wiki/Brute_force_attack; classtype:attempted-recon; sid:2003068; rev:7; metadata:created_at 2010_07_30, confidence Medium, signature_severity Informational, updated_at 2019_07_26;)\"},\"direction\":\"to_server\",\"stream\":0,\"packet\":\"AAwpi9YuAAwpQoH0CABFAAA82rVAAEAGFcfAqGQywKhkvICYABYUzI2iAAAAAKAC+vAE/wAAAgQFtAQCCAr1FuWaAAAAAAEDAwk=\",\"packet_info\":{\"linktype\":1,\"linktype_name\":\"EN10MB\"},\"capture_file\":\"/nsm/suripcap/1/so-pcap.1795826479\"}",
+   "network": {
+    "community_id": "1:6SM8lg8v7RmTXS4Paq5DQ9p3ZA0=",
+    "transport": "tcp",
+    "packet_source": "wire/pcap",
+    "private_ip": [
+     "192.168.100.50",
+     "192.168.100.188"
+    ]
+   },
+   "tags": [
+    "alert",
+    "alert"
+   ],
+   "input": {
+    "type": "filestream"
+   },
+   "observer": {
+    "ingress": {
+     "interface": {
+      "name": "bond0"
+     }
+    },
+    "name": "shyonion"
+   },
+   "@timestamp": "2026-11-29T07:33:24.956Z",
+   "ecs": {
+    "version": "8.0.0"
+   },
+   "related": {
+    "ip": [
+     "192.168.100.50",
+     "192.168.100.188"
+    ]
+   },
+   "data_stream": {
+    "namespace": "so",
+    "type": "logs",
+    "dataset": "suricata"
+   },
+   "suricata": {
+    "capture_file": "/nsm/suripcap/1/so-pcap.1795826479"
+   },
+   "event": {
+    "severity": 2,
+    "agent_id_status": "missing",
+    "ingested": "2026-11-29T07:33:29Z",
+    "module": "suricata",
+    "category": "network",
+    "dataset": "suricata.alert",
+    "severity_label": "medium"
+   }
+  }
+ ]
+}

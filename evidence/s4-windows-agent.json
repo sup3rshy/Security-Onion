@@ -1,0 +1,19 @@
+{
+ "generated_at": "2026-11-29",
+ "agents": [
+  {
+   "host": "DESKTOP-A0IFTCS",
+   "ip": [
+    "fe80::c9b6:4909:bb19:8a9b/64",
+    "192.168.182.130/24",
+    "fe80::cee6:b11:245c:d54c/64",
+    "169.254.115.81/16",
+    "::1/128",
+    "127.0.0.1/8"
+   ],
+   "version": "9.4.5",
+   "policy_id": "endpoints-initial",
+   "last_checkin": "2026-11-29T07:56:17Z"
+  }
+ ]
+}

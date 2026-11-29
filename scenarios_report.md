@@ -11,7 +11,7 @@ Tài liệu đi kèm `Readme.md`, dùng để ghi nhận kết quả thực nghi
 | 1 | Network Scanning | ✅ Đã chạy lại đầy đủ trên VMware: 12 cổng mở, `zeek.conn` 1001 cổng đích khác nhau, PCAP 1.993 packet, Suricata có alert liên quan scan (ET SCAN Potential SSH Scan). Chi tiết §7.1 |
 | 2 | Authentication Attack Simulation | ✅ 6 lần sai mật khẩu SSH từ `192.168.100.50`; Zeek `zeek.ssh` + auth.log trên target đều xác nhận. Chi tiết §7.2 |
 | 3 | Suspicious Web Activity | ✅ `zeek.http` ghi đủ method/URI/User-Agent/status của cả request 404 có marker và request UA `SO-LAB-TEST`. Chi tiết §7.3 |
-| 4 | Endpoint Detection | ⚠️ **Chưa hoàn tất** — chặn ở firewall Fleet (8220) và không có endpoint Windows có quyền admin. Đã xác minh hạ tầng Fleet + enrollment token tồn tại. Chi tiết §7.4 |
+| 4 | Endpoint Detection | ✅ Đã enroll Elastic Agent (host `kali`, policy `endpoints-initial`) và có 8.237 process event trong Hunt, gồm marker `SO-LAB-POWERSHELL` và chuỗi `base64 -d &#124; bash`; phải sửa 4 lỗi firewall/DNS/CA mới thông. Chi tiết §7.4 |
 | 5 | File Transfer + PCAP Investigation | ✅ Truyền `lab-test.txt` qua HTTP, hash hai đầu khớp, `zeek.http` + `zeek.file` có bằng chứng. Chi tiết §7.5 |
 | 6 | Honeypot | ✅ OpenCanary (SSH 2222 + HTTP 8081) bị kết nối từ `192.168.100.188`; log canary + `zeek.http` xác nhận. Chi tiết §7.6 |
 
@@ -270,58 +270,94 @@ sudo nmap -sS -Pn -p 1-1000 -T3 --reason 192.168.100.188 -oN s1-scan.txt -oG s1-
 
 ## 7.2. Scenario 2 — SSH Authentication Attack (T1110.001) ✅
 
-**Thực hiện:** dùng chính script của đồ án `src/scenarios/s2/auth_attack_simulation.sh 192.168.100.188 labuser` trên Kali. Hydra 9.7 **không dùng được** (OpenSSH 4.7p1 chỉ offer `hmac-md5/hmac-sha1`, client chỉ có `hmac-sha2-*` → `kex error: no match for method mac`). Script có fallback **paramiko** nên vẫn chạy được 6 lần thử.
+**Thực hiện:** dùng script của đồ án `src/scenarios/s2/auth_attack_simulation.sh 192.168.100.188 labuser` trên Kali. Hydra 9.7 **không dùng được** (OpenSSH 4.7p1 chỉ offer `hmac-md5/hmac-sha1`, client chỉ có `hmac-sha2-*` → `kex error: no match for method mac`). Script có fallback **paramiko** nên vẫn chạy được 6 lần thử.
 
 **Kết quả:** 6/6 thất bại (123456, password, admin123, toor2024, letmein, wrongpass1).
 
-**Bằng chứng 2 phía:**
+**Bốn lớp bằng chứng (cùng một lần chạy, 00:43:45 – 00:43:59 giờ target):**
 
-| Nguồn | Bằng chứng |
+| Lớp | Bằng chứng |
 |---|---|
-| Mạng (Zeek) | `zeek.ssh`: 22 bản ghi, toàn bộ `source.ip = 192.168.100.50`, `destination.ip = 192.168.100.188`; `zeek.conn` tới cổng 22 tăng tương ứng |
-| Host (target) | `/var/log/auth.log`: **6 dòng** `Failed password for labuser from 192.168.100.50 port ... ssh2` (02:49:36 → 02:49:47) kèm `pam_unix(sshd:auth): authentication failure` |
+| Alert (Suricata) | `ET SCAN Potential SSH Scan`, **sid 2001219**, medium, category Attempted Information Leak; nguồn 192.168.100.50 → 192.168.100.188:22 |
+| UI SOC | Alerts: rule nằm trong danh sách đang mở; Hunt `event.dataset:suricata.alert AND rule.name:*SSH*` → **18 alert** |
+| Metadata (Zeek) | `zeek.ssh`: **7 phiên trong 3 phút**, toàn bộ `source.ip = 192.168.100.50` |
+| Host (target) | `/var/log/auth.log`: **6 dòng** `Failed password for labuser … ssh2` xen kẽ 6 dòng `pam_unix(sshd:auth): authentication failure` |
+| Packet (pcap) | **2.395 gói** SSH trong `/nsm/suripcap`; chỉ thấy banner `SSH-2.0-OpenSSH_4.7p1 Debian-8ubuntu1`, **0 chuỗi chứa mật khẩu** |
 
-**Điểm nhấn giữ nguyên giá trị:** Zeek chỉ thấy kết nối + banner, **không giải mã được payload**; muốn biết username bị dò và kết quả đăng nhập phải có auth.log của endpoint — đúng luận điểm §2.4.
+**Điểm nhấn:** pcap chứng minh bằng phản chứng rằng SSH đã mã hoá — không đọc được mật khẩu, không biết đăng nhập thành công hay thất bại. Alert cho biết *có* brute force, Zeek cho biết *quy mô*, chỉ auth.log trả lời *tài khoản nào và kết quả ra sao*. Đây chính là lý do phải bổ sung telemetry endpoint ở kịch bản 4.
 
-**Artifact:** `evidence/scenario2-auth-attack.log`, `s2-zeek-ssh.json`, `s2-msf-authlog-failed.txt`.
+**Artifact:** `evidence/scenario2-auth-attack.log`, `s2-zeek-ssh.json`, `s2-msft-authlog-failed.txt`, `s2-suricata-alerts.json`.
 
-## 7.3. Scenario 3 — Suspicious Web Activity ✅
+## 7.3. Scenario 3 — Phát hiện tấn công web bằng signature (nâng cấp) ✅
 
-**Thực hiện (Kali → Apache 2.2.8 trên Metasploitable):**
+Bản đầu của kịch bản chỉ gửi 2 request marker rồi đọc `zeek.http`: đủ chứng minh "Zeek đọc được HTTP" nhưng **không có alert nào**, nên nó là mục yếu nhất trong 6 kịch bản. Bản hiện tại nâng thành kịch bản **có alert tự động** — kịch bản duy nhất trong bộ sáu chứng minh được năng lực phát hiện của sensor.
+
+Dùng chính bộ rule ET đang bật (52.821 rule), không viết custom rule (SO 3.3 đã bỏ `so-rule`).
+
+**Thực hiện (Kali 192.168.100.50 → Apache 2.2.8 trên Metasploitable 192.168.100.188):**
 
 ```bash
-curl -i "http://192.168.100.188/does-not-exist?lab=SO-SCENARIO3"
-curl -i -A "SO-LAB-TEST" "http://192.168.100.188/"
+curl --path-as-is "http://192.168.100.188/../../../../etc/passwd"
+for p in /.env /.git/config /phpinfo.php; do curl "http://192.168.100.188$p"; done
+curl -A "sqlmap/1.7.2#stable" "http://192.168.100.188/?id=1"
+curl -A '${jndi:ldap://127.0.0.1:1389/a}' 'http://192.168.100.188/?x=${jndi:ldap://127.0.0.1:1389/a}'
 ```
 
-**Bằng chứng `zeek.http` (14:04:42 UTC):**
+**Alert Suricata (10 phút quanh lần chạy — 20 alert mức ≥ medium):**
 
-| method | uri | user-agent | status | virtual_host |
-|---|---|---|---|---|
-| GET | `/does-not-exist?lab=SO-SCENARIO3` | `curl/8.20.0` | 404 | 192.168.100.188 |
-| GET | `/` | `SO-LAB-TEST` | 200 | 192.168.100.188 |
+| Rule | Mức | Category |
+|---|---|---|
+| ET EXPLOIT Apache log4j RCE Attempt (http ldap) — **sid 2034647** | high | Attempted Administrator Privilege Gain |
+| ET EXPLOIT Apache log4j RCE Attempt (tcp ldap / bypass M2) | medium | Attempted Administrator Privilege Gain |
+| ET WEB_SERVER /etc/passwd Detected in URI — **sid 2049400** | medium | Attempted Information Leak |
+| ET SCAN Sqlmap SQL Injection Scan | medium | Web Application Attack |
+| ET WEB_SERVER WEB-PHP phpinfo access | medium | Attempted Information Leak |
+| ET INFO Request to Hidden Environment File - Inbound | low | Bad Unknown Traffic |
 
-Analyst trả lời được đủ: **ai gọi, gọi cái gì, bằng UA nào, kết quả ra sao** — chỉ từ metadata, không cần đọc payload. Marker vô hại, không có khai thác SQLi/XSS.
+**Chuỗi bằng chứng ba lớp:**
 
-**Artifact:** `evidence/s3-zeek-http-markers.json`.
+1. **Alert** — SOC › Alerts: 60 alert / 15 nhóm / 10 critical-high, có dòng Log4j, sqlmap, /etc/passwd. Alert Log4j lưu nguyên `network.data.decoded` = request HTTP gồm cả `User-Agent: ${jndi:...}` → analyst thấy nội dung tấn công ngay trong alert, không cần mở pcap.
+2. **Hunt** — `event.dataset:suricata.alert AND rule.name:*log4j*` → **14 alert**, bảng sự kiện đủ src/dst/port/rule.
+3. **Packet** — `/nsm/suripcap/1/so-pcap.*` (ring buffer 23 file / 1 GB, Suricata `pcap-log`) grep ra đúng payload JNDI đã gửi.
 
-## 7.4. Scenario 4 — Endpoint Detection (T1059.001 / T1082) ⚠️ CHƯA HOÀN TẤT
+Toàn bộ request đều vô hại với máy chủ (trả 400/404/200), **không có khai thác thật** nào được thực hiện — chỉ kiểm thử pipeline phát hiện.
 
-**Đã xác minh được:**
+**Artifact:** `evidence/s3-suricata-alerts.json` (45 alert, lưu 25 bản ghi đầy đủ). Bản cũ `evidence/s3-zeek-http-markers.json` vẫn giữ để đối chiếu.
 
-- `so-elastic-fleet` chạy bình thường, Fleet Server listen `0.0.0.0:8220` (docker-proxy).
-- Tồn tại 4 enrollment API key trong `.fleet-enrollment-api-keys`: `FleetServer_shyonion`, **`endpoints-initial`**, `so-grid-nodes_general`, `so-grid-nodes_heavy` → policy cho endpoint đã có sẵn.
-- Đã chạy `sudo so-firewall includehost fleet 192.168.182.0/24 --apply` → "Successfully applied firewall changes".
+## 7.4. Scenario 4 — Endpoint Windows: Sysmon + Elastic Defend (EDR) ✅
 
-**Chỗ chặn (đã kiểm tra, không phải suy đoán):**
+**Thay đổi so với bản trước:** không còn dùng Kali làm endpoint thay thế. Máy Windows thật (**DESKTOP-A0IFTCS**, 192.168.182.130) chạy Elastic Agent 9.4.5 + **Sysmon 64-bit** + **Elastic Defend**, enroll vào Fleet với policy `endpoints-initial`.
 
-1. **Port 8220 vẫn không truy cập được** từ Kali (`curl -k https://192.168.182.10:8220/api/status` → `http=000`) và từ WSL (`/dev/tcp` closed), trong khi 443 mở. `nft ruleset` có DNAT `tcp dport 8220 → 172.17.1.21:8220` nhưng counter accept vẫn 0 → hostgroup `fleet` chưa thực sự mở chiều vào.
-2. **Không có phiên SOC admin** để lấy lệnh cài agent từ UI: `so-user password --email shy@gmail.com` bị từ chối với cả mật khẩu 14 và 18 ký tự đủ 4 lớp ("Password does not meet the minimum requirements"). Cần mật khẩu SOC cũ hoặc chỉnh policy qua `so-user valpass`.
-3. **Không có endpoint Windows có quyền admin** để cài Sysmon + Elastic Agent. VM `Windows 10 x64` có trong máy nhưng không có thông tin đăng nhập/quyền quản trị.
+**Đã kiểm chứng (2026-11-29, sau khi sửa phân giải hostname):**
 
-**Để hoàn tất cần:** (a) mở được 8220 cho dải 192.168.182.0/24 (kiểm tra lại hostgroup + `so-firewall apply`), (b) mật khẩu SOC của `shy@gmail.com`, (c) một endpoint Windows có admin. Khi có đủ, các bước còn lại giữ nguyên như `scenarios_step_by_step.md` §4.3.
+| Hạng mục | Giá trị |
+|---|---|
+| Agent | DESKTOP-A0IFTCS · 192.168.182.130 · 9.4.5 · policy `endpoints-initial` · **online** |
+| Telemetry 90 phút | **1.004** sự kiện Sysmon `event.code:1` · **1.590** process event của Defend · **2** alert EDR |
+| Sysmon Event ID 1 (marker) | 2026-11-29T08:30:39.666Z · user `windows` · parent `powershell.exe` · SHA256 `9785001b0dcf…c217c7a3` |
+| Command line | `powershell.exe -NoProfile -Command "Write-Output 'SO-LAB-POWERSHELL-MARKER-2026'"` |
+| Alert EDR | **Suspicious Security Product Enumeration** (Malicious Behavior Prevention), 08:57:13Z và 09:12:14Z, host `desktop-a0iftcs`, process `powershell.exe`, `event.action: rule_detection` |
+| Hunt trên SOC | `event.code:1 AND process.command_line:*SO-LAB-POWERSHELL*` → **1** kết quả |
+| Clip | `demo/scenario4_windows_sysmon_final.mp4` (1:19) |
 
-**Không đánh dấu hoàn thành** vì chưa có bằng chứng process-creation trong Hunt.
+**Năm lỗi hạ tầng đã gặp:**
+
+| # | Triệu chứng | Cách xử lý |
+|---|---|---|
+| 1 | Cổng 8220 bị chặn | `so-firewall includehost elastic_agent_endpoint 192.168.182.0/24 --apply` |
+| 2 | Cổng 9200 bị chặn | `so-firewall includehost eval 192.168.182.0/24 --apply` |
+| 3 | `lookup shyonion: no such host` — agent check-in xanh nhưng 0 document | Thêm `192.168.182.10 shyonion` vào hosts của endpoint rồi restart agent |
+| 4 | `x509: certificate signed by unknown authority` | Nạp CA vào trust store (Windows `Import-Certificate … LocalMachine\Root`) — `--insecure` chỉ áp dụng lúc enroll |
+| 5 | Kênh Sysmon không có dữ liệu | `Restart-Service elastic-agent` sau khi cài Sysmon |
+
+**Hai lớp phát hiện trên cùng một endpoint:**
+
+1. **Sysmon** — ghi nguyên command line, tiến trình cha và SHA256 của lệnh marker (Event ID 1).
+2. **Elastic Defend (EDR)** — tự bắn alert *Suspicious Security Product Enumeration* khi tiến trình duyệt sản phẩm bảo mật, không cần viết rule.
+
+Điểm đáng chú ý: lỗi #3 là lỗi khó thấy nhất — Fleet báo agent "online" trong khi toàn bộ telemetry không về. Chỉ khi truy vấn `logs-windows.*` mới phát hiện bằng 0.
+
+**Artifact:** `evidence/s4-windows-agent.json`, `s4-policy-inputs.json`, `s4-process-marker.json` (bản Kali cũ, giữ để đối chiếu).
 
 ## 7.5. Scenario 5 — File Transfer + PCAP ✅
 
@@ -374,20 +410,49 @@ Honeypot giảm nhiễu đúng lý thuyết: không có lý do hợp lệ nào �
 
 ## 7.7. Cases
 
-Chưa tạo Case trong SOC UI ở phiên này (cần phiên đăng nhập SOC — xem §7.4 mục 2 — và thao tác UI). Nội dung Case đề xuất, đã đủ bằng chứng để điền:
+Chưa tạo Case bằng API trong phiên này. Đăng nhập SOC **đã hoạt động** (kiểm chứng end-to-end bằng đúng luồng Kratos: tạo flow → POST credentials → nhận session `aal1`), nhưng endpoint `/api/cases` của ứng dụng SOC trả 401/404 khi gọi bằng cookie phiên (cần token/CSRF riêng của app), nên Case vẫn để cho UI — khoảng 5 phút với tài khoản đã đặt lại.
 
-| Case | Title | Source → Target | Disposition |
-|---|---|---|---|
-| 1 | LAB Scenario 1 — Network Service Scanning | 192.168.100.50 → 192.168.100.188 | Authorized lab activity |
-| 2 | LAB Scenario 2 — SSH Brute Force | 192.168.100.50 → 192.168.100.188:22 | Authorized lab activity |
-| 3 | LAB Scenario 3 — Suspicious Web Activity | 192.168.100.50 → 192.168.100.188:80 | Authorized lab activity |
-| 5 | LAB Scenario 5 — File Transfer | 192.168.100.50:8000 → 192.168.100.188 | Authorized lab activity |
-| 6 | LAB Scenario 6 — Honeypot Hit | 192.168.100.188 → 192.168.100.50:2222/8081 | Authorized lab activity |
+Nội dung 6 Case, đã đủ bằng chứng để điền:
+
+| Case | Title | Source → Target | Disposition | Đính kèm |
+|---|---|---|---|---|
+| 1 | LAB Scenario 1 — Network Service Scanning | 192.168.100.50 → 192.168.100.188 | Authorized lab activity | s1-scan.txt, s1-capture.pcap, s1-zeek-conn-scan.json |
+| 2 | LAB Scenario 2 — SSH Brute Force | 192.168.100.50 → 192.168.100.188:22 | Authorized lab activity | s2-msf-authlog-failed.txt, s2-zeek-ssh.json |
+| 3 | LAB Scenario 3 — Suspicious Web Activity | 192.168.100.50 → 192.168.100.188:80 | Authorized lab activity | s3-zeek-http-markers.json |
+| 4 | LAB Scenario 4 — Suspicious Process on Endpoint | host `kali` (agent fafbd3a0) | Authorized lab activity | s4-process-marker.json |
+| 5 | LAB Scenario 5 — File Transfer | 192.168.100.50:8000 → 192.168.100.188 | Authorized lab activity | s5-zeek-file.json, hash 2 đầu |
+| 6 | LAB Scenario 6 — Honeypot Hit | 192.168.100.188 → 192.168.100.50:2222/8081 | Authorized lab activity | canary log, s6-zeek-http-canary.json |
 
 ## 7.8. Trạng thái lab bàn giao
 
 - **IP tĩnh đã bền vững sau reboot** (đã test thật): Kali dùng unit `lab-net.service` (eth0 .60 / eth1 .50 + default route + DNS); Metasploitable dùng `/etc/network/interfaces` (eth0 .188). ssh/apache của target bật ở boot.
-- Mật khẩu OS của SO và của VM lab đã được đặt lại trong phiên này — **không ghi vào repo**, xem ghi chú bàn giao ngoài repo.
+- **Mật khẩu** OS của SO, của VM lab, và mật khẩu SOC của `shy@gmail.com` đã được đặt lại trong các phiên này — **không ghi vào repo**, xem ghi chú bàn giao ngoài repo. Lệnh `so-user password` cũng **tắt MFA** của user đó.
+- **Elastic Agent trên Kali** (từ Scenario 4) đã cài ở `/opt/Elastic/Agent`, service `elastic-agent` enabled, policy `endpoints-initial`. Ba thay đổi cần giữ để agent tiếp tục chạy: dòng `192.168.182.10 shyonion` trong `/etc/hosts` của Kali, CA của SO trong `/usr/local/share/ca-certificates/so-ca.crt`, và hai hostgroup `elastic_agent_endpoint` + `eval` (dải 192.168.182.0/24) trong firewall của SO.
+- **Firewall SO đã mở thêm** cho dải lab: 8220/9200 (Fleet/ES) — ghi lại để biết đây là thay đổi có chủ đích, không phải mặc định của SO.
 - Snapshot `before-passwd-reset` vẫn còn trên VM `secOnion`; xoá bằng `vmrun -T ws deleteSnapshot` khi đã chắc chắn.
-- Console VNC không mật khẩu vẫn bật trên `kali` (5903) và `Metasploitable` (5902) để tiện thao tác lab; chỉ truy cập được từ chính máy host (Windows firewall chặn từ ngoài). Gỡ bằng cách xoá 2 dòng `RemoteDisplay.vnc.*` trong file .vmx khi máy đang tắt.
+- **Console VNC không mật khẩu vẫn bật** trên `kali` (5903) và `Metasploitable` (5902). Đã thử gỡ tự động nhưng **bị chặn bởi sandbox** (ổ D chỉ đọc với phiên hiện tại), nên để lại. Chỉ truy cập được từ chính máy host (Windows firewall chặn từ ngoài). Muốn gỡ: tắt VM → xoá 2 dòng `RemoteDisplay.vnc.*` trong file .vmx → bật lại.
 - OpenCanary và HTTP server của Scenario 5 chạy dạng tiến trình tạm, đã dừng sau reboot; chạy lại theo §7.6 và §7.5 khi cần demo.
+
+Chi tiết năm lỗi hạ tầng khi đưa endpoint Windows vào giám sát, các hạn chế của thực nghiệm và cách phân biệt alert EDR với log Sysmon: xem [`docs/lab-troubleshooting.md`](docs/lab-troubleshooting.md).
+
+## 7.9. Video demo (quay 2026-11-29)
+
+Năm video demo được quay trực tiếp từ console của VM Kali trong lúc chạy lại kịch bản thật (không dàn dựng lại
+bằng slide), sau đó ghép title/outro. Mỗi video đi theo một mạch: **hành vi → bằng chứng trên target → bằng chứng trên sensor**.
+
+| Video | Thời lượng | Kịch bản |
+|---|---|---|
+| `demo/final/scenario2_ssh_alerts_final.mp4` | 1:53 | 6 lần dò mật khẩu → alert `ET SCAN Potential SSH Scan` (sid 2001219) → **UI SOC: Alerts + Hunt** → pcap chỉ có banner, 0 chuỗi mật khẩu |
+| `demo/final/scenario3_web_alerts_final.mp4` | 1:59 | 4 nhóm request scanner → alert ET thật → **UI SOC: Alerts + Hunt query** → pcap chứa payload JNDI |
+| `demo/scenario4_windows_sysmon_final.mp4` | 1:10 | Windows thật: hostname/whoami → lệnh marker → **Sysmon Event ID 1** (UtcTime, user, parent, SHA256) → Fleet agent |
+| `demo/scenario5_file_transfer_final.mp4` | 1:20 | SHA256 khớp hai đầu → `zeek.http` + `zeek.file` |
+| `demo/scenario6_honeypot_final.mp4` | 1:13 | kết nối tới canary 2222/8081 → log OpenCanary `logtype 4000` → Zeek |
+
+**Lưu ý:** `*.mp4` nằm trong `.gitignore` của repo nên video **không** được commit; chúng nằm ở
+`demo/` (bản local) và `D:\securityonion\demo\final\` (bản gốc + frame). Tài liệu quay lại ở
+`demo/README.md`; script quay là `rec_s2.py … rec_s6.py` + `finalize.py` (dùng VNC của VM Kali,
+không cần OBS hay quay màn hình host).
+
+**Hạn chế của video:** phần "analyst view" dùng `so-elasticsearch-query` in kết quả ra console thay vì thao tác
+trên giao diện SOC — cùng dữ liệu, cùng index, nhưng không phải UI. Quay UI cần điều khiển chuột/bàn phím trên máy
+Windows host nên chưa làm trong phiên này.

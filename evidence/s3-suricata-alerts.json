@@ -1,0 +1,657 @@
+{
+ "generated_at": "2026-11-29",
+ "filter": "suricata.alert severity>=medium, destination 192.168.100.188, since 2026-11-29T06:45Z",
+ "total": 45,
+ "alerts": [
+  {
+   "destination": {
+    "port": 80,
+    "ip": "192.168.100.188"
+   },
+   "rule": {
+    "name": "ET EXPLOIT Apache log4j RCE Attempt (http ldap) (CVE-2021-44228)",
+    "category": "Attempted Administrator Privilege Gain",
+    "uuid": "2034647"
+   },
+   "source": {
+    "port": 41422,
+    "ip": "192.168.100.50"
+   },
+   "network": {
+    "community_id": "1:3HwaVjJ71L6/DAz+JIvKbwupzQw=",
+    "data": {
+     "decoded": "GET /?x=$jndi:ldap://127.0.0.1:1389/a HTTP/1.1\r\nHost: 192.168.100.188\r\nUser-Agent: ${jndi:ldap://127.0.0.1:1389/a}\r\nAccept: */*\r\n\r\n"
+    }
+   },
+   "@timestamp": "2026-11-29T07:26:05.728Z",
+   "event": {
+    "severity": 3,
+    "severity_label": "high"
+   }
+  },
+  {
+   "destination": {
+    "port": 80,
+    "ip": "192.168.100.188"
+   },
+   "rule": {
+    "name": "ET EXPLOIT Apache log4j RCE Attempt (tcp ldap) (CVE-2021-44228)",
+    "category": "Attempted Administrator Privilege Gain",
+    "uuid": "2034649"
+   },
+   "source": {
+    "port": 41422,
+    "ip": "192.168.100.50"
+   },
+   "network": {
+    "community_id": "1:3HwaVjJ71L6/DAz+JIvKbwupzQw=",
+    "data": {
+     "decoded": "GET /?x=$jndi:ldap://127.0.0.1:1389/a HTTP/1.1\r\nHost: 192.168.100.188\r\nUser-Agent: ${jndi:ldap://127.0.0.1:1389/a}\r\nAccept: */*\r\n\r\n"
+    }
+   },
+   "@timestamp": "2026-11-29T07:26:05.728Z",
+   "event": {
+    "severity": 3,
+    "severity_label": "high"
+   }
+  },
+  {
+   "destination": {
+    "port": 80,
+    "ip": "192.168.100.188"
+   },
+   "rule": {
+    "name": "ET EXPLOIT Apache log4j RCE Attempt - lower/upper TCP Bypass M2 (CVE-2021-44228)",
+    "category": "Attempted Administrator Privilege Gain",
+    "uuid": "2034700"
+   },
+   "source": {
+    "port": 41422,
+    "ip": "192.168.100.50"
+   },
+   "network": {
+    "community_id": "1:3HwaVjJ71L6/DAz+JIvKbwupzQw=",
+    "data": {
+     "decoded": "GET /?x=$jndi:ldap://127.0.0.1:1389/a HTTP/1.1\r\nHost: 192.168.100.188\r\nUser-Agent: ${jndi:ldap://127.0.0.1:1389/a}\r\nAccept: */*\r\n\r\n"
+    }
+   },
+   "@timestamp": "2026-11-29T07:26:05.728Z",
+   "event": {
+    "severity": 3,
+    "severity_label": "high"
+   }
+  },
+  {
+   "destination": {
+    "port": 80,
+    "ip": "192.168.100.188"
+   },
+   "rule": {
+    "name": "ET EXPLOIT Apache log4j RCE Attempt (tcp ldap) (Outbound) (CVE-2021-44228)",
+    "category": "Attempted Administrator Privilege Gain",
+    "uuid": "2034759"
+   },
+   "source": {
+    "port": 41422,
+    "ip": "192.168.100.50"
+   },
+   "network": {
+    "community_id": "1:3HwaVjJ71L6/DAz+JIvKbwupzQw=",
+    "data": {
+     "decoded": "GET /?x=$jndi:ldap://127.0.0.1:1389/a HTTP/1.1\r\nHost: 192.168.100.188\r\nUser-Agent: ${jndi:ldap://127.0.0.1:1389/a}\r\nAccept: */*\r\n\r\n"
+    }
+   },
+   "@timestamp": "2026-11-29T07:26:05.728Z",
+   "event": {
+    "severity": 3,
+    "severity_label": "high"
+   }
+  },
+  {
+   "destination": {
+    "port": 80,
+    "ip": "192.168.100.188"
+   },
+   "rule": {
+    "name": "ET EXPLOIT Apache log4j RCE Attempt - lower/upper TCP Bypass M2 (Outbound) (CVE-2021-44228)",
+    "category": "Attempted Administrator Privilege Gain",
+    "uuid": "2034800"
+   },
+   "source": {
+    "port": 41422,
+    "ip": "192.168.100.50"
+   },
+   "network": {
+    "community_id": "1:3HwaVjJ71L6/DAz+JIvKbwupzQw=",
+    "data": {
+     "decoded": "GET /?x=$jndi:ldap://127.0.0.1:1389/a HTTP/1.1\r\nHost: 192.168.100.188\r\nUser-Agent: ${jndi:ldap://127.0.0.1:1389/a}\r\nAccept: */*\r\n\r\n"
+    }
+   },
+   "@timestamp": "2026-11-29T07:26:05.728Z",
+   "event": {
+    "severity": 3,
+    "severity_label": "high"
+   }
+  },
+  {
+   "destination": {
+    "port": 80,
+    "ip": "192.168.100.188"
+   },
+   "rule": {
+    "name": "ET SCAN Sqlmap SQL Injection Scan",
+    "category": "Attempted Information Leak",
+    "uuid": "2008538"
+   },
+   "source": {
+    "port": 41908,
+    "ip": "192.168.100.50"
+   },
+   "network": {
+    "community_id": "1:q+q4lNeVAo4QDWwMtkWgI8JcEzc=",
+    "data": {
+     "decoded": "GET /?id=1 HTTP/1.1\r\nHost: 192.168.100.188\r\nUser-Agent: sqlmap/1.7.2#stable\r\nAccept: */*\r\n\r\n"
+    }
+   },
+   "@timestamp": "2026-11-29T07:25:52.093Z",
+   "event": {
+    "severity": 2,
+    "severity_label": "medium"
+   }
+  },
+  {
+   "destination": {
+    "port": 80,
+    "ip": "192.168.100.188"
+   },
+   "rule": {
+    "name": "ET WEB_SERVER WEB-PHP phpinfo access",
+    "category": "Information Leak",
+    "uuid": "2019526"
+   },
+   "source": {
+    "port": 38486,
+    "ip": "192.168.100.50"
+   },
+   "network": {
+    "community_id": "1:mu/DihvnlGwjRyvETzDb9tUiXes=",
+    "data": {
+     "decoded": "GET /phpinfo.php HTTP/1.1\r\nHost: 192.168.100.188\r\nUser-Agent: curl/8.20.0\r\nAccept: */*\r\n\r\n"
+    }
+   },
+   "@timestamp": "2026-11-29T07:25:40.858Z",
+   "event": {
+    "severity": 2,
+    "severity_label": "medium"
+   }
+  },
+  {
+   "destination": {
+    "port": 80,
+    "ip": "192.168.100.188"
+   },
+   "rule": {
+    "name": "ET HUNTING curl User-Agent to Dotted Quad",
+    "category": "Potentially Bad Traffic",
+    "uuid": "2034567"
+   },
+   "source": {
+    "port": 38486,
+    "ip": "192.168.100.50"
+   },
+   "network": {
+    "community_id": "1:mu/DihvnlGwjRyvETzDb9tUiXes=",
+    "data": {
+     "decoded": "GET /phpinfo.php HTTP/1.1\r\nHost: 192.168.100.188\r\nUser-Agent: curl/8.20.0\r\nAccept: */*\r\n\r\n"
+    }
+   },
+   "@timestamp": "2026-11-29T07:25:40.858Z",
+   "event": {
+    "severity": 2,
+    "severity_label": "medium"
+   }
+  },
+  {
+   "destination": {
+    "port": 80,
+    "ip": "192.168.100.188"
+   },
+   "rule": {
+    "name": "ET HUNTING curl User-Agent to Dotted Quad",
+    "category": "Potentially Bad Traffic",
+    "uuid": "2034567"
+   },
+   "source": {
+    "port": 38482,
+    "ip": "192.168.100.50"
+   },
+   "network": {
+    "community_id": "1:4TeJT0PpbGo1ZR69bP2vRvK29kc=",
+    "data": {
+     "decoded": "GET /.git/config HTTP/1.1\r\nHost: 192.168.100.188\r\nUser-Agent: curl/8.20.0\r\nAccept: */*\r\n\r\n"
+    }
+   },
+   "@timestamp": "2026-11-29T07:25:40.794Z",
+   "event": {
+    "severity": 2,
+    "severity_label": "medium"
+   }
+  },
+  {
+   "destination": {
+    "port": 80,
+    "ip": "192.168.100.188"
+   },
+   "rule": {
+    "name": "ET HUNTING curl User-Agent to Dotted Quad",
+    "category": "Potentially Bad Traffic",
+    "uuid": "2034567"
+   },
+   "source": {
+    "port": 38480,
+    "ip": "192.168.100.50"
+   },
+   "network": {
+    "community_id": "1:VxXORHiaB9VO5oOx3Kopt75ett0=",
+    "data": {
+     "decoded": "GET /.env HTTP/1.1\r\nHost: 192.168.100.188\r\nUser-Agent: curl/8.20.0\r\nAccept: */*\r\n\r\n"
+    }
+   },
+   "@timestamp": "2026-11-29T07:25:40.775Z",
+   "event": {
+    "severity": 2,
+    "severity_label": "medium"
+   }
+  },
+  {
+   "destination": {
+    "port": 80,
+    "ip": "192.168.100.188"
+   },
+   "rule": {
+    "name": "ET HUNTING curl User-Agent to Dotted Quad",
+    "category": "Potentially Bad Traffic",
+    "uuid": "2034567"
+   },
+   "source": {
+    "port": 44374,
+    "ip": "192.168.100.50"
+   },
+   "network": {
+    "community_id": "1:CQxzwKAgdOjJFEiEwS6R3L3/Yqo=",
+    "data": {
+     "decoded": "GET /../../../../etc/passwd HTTP/1.1\r\nHost: 192.168.100.188\r\nUser-Agent: curl/8.20.0\r\nAccept: */*\r\n\r\n"
+    }
+   },
+   "@timestamp": "2026-11-29T07:25:28.482Z",
+   "event": {
+    "severity": 2,
+    "severity_label": "medium"
+   }
+  },
+  {
+   "destination": {
+    "port": 80,
+    "ip": "192.168.100.188"
+   },
+   "rule": {
+    "name": "ET WEB_SERVER /etc/passwd Detected in URI",
+    "category": "Attempted Information Leak",
+    "uuid": "2049400"
+   },
+   "source": {
+    "port": 44374,
+    "ip": "192.168.100.50"
+   },
+   "network": {
+    "community_id": "1:CQxzwKAgdOjJFEiEwS6R3L3/Yqo=",
+    "data": {
+     "decoded": "GET /../../../../etc/passwd HTTP/1.1\r\nHost: 192.168.100.188\r\nUser-Agent: curl/8.20.0\r\nAccept: */*\r\n\r\n"
+    }
+   },
+   "@timestamp": "2026-11-29T07:25:28.482Z",
+   "event": {
+    "severity": 2,
+    "severity_label": "medium"
+   }
+  },
+  {
+   "destination": {
+    "port": 80,
+    "ip": "192.168.100.188"
+   },
+   "rule": {
+    "name": "ET EXPLOIT Apache log4j RCE Attempt (http ldap) (CVE-2021-44228)",
+    "category": "Attempted Administrator Privilege Gain",
+    "uuid": "2034647"
+   },
+   "source": {
+    "port": 49276,
+    "ip": "192.168.100.50"
+   },
+   "network": {
+    "community_id": "1:YL2ygx4Zm9bn1djuYdyLghe/FuA=",
+    "data": {
+     "decoded": "GET /?x=$jndi:ldap://127.0.0.1:1389/a HTTP/1.1\r\nHost: 192.168.100.188\r\nUser-Agent: ${jndi:ldap://127.0.0.1:1389/a}\r\nAccept: */*\r\n\r\n"
+    }
+   },
+   "@timestamp": "2026-11-29T07:17:56.601Z",
+   "event": {
+    "severity": 3,
+    "severity_label": "high"
+   }
+  },
+  {
+   "destination": {
+    "port": 80,
+    "ip": "192.168.100.188"
+   },
+   "rule": {
+    "name": "ET EXPLOIT Apache log4j RCE Attempt (tcp ldap) (CVE-2021-44228)",
+    "category": "Attempted Administrator Privilege Gain",
+    "uuid": "2034649"
+   },
+   "source": {
+    "port": 49276,
+    "ip": "192.168.100.50"
+   },
+   "network": {
+    "community_id": "1:YL2ygx4Zm9bn1djuYdyLghe/FuA=",
+    "data": {
+     "decoded": "GET /?x=$jndi:ldap://127.0.0.1:1389/a HTTP/1.1\r\nHost: 192.168.100.188\r\nUser-Agent: ${jndi:ldap://127.0.0.1:1389/a}\r\nAccept: */*\r\n\r\n"
+    }
+   },
+   "@timestamp": "2026-11-29T07:17:56.601Z",
+   "event": {
+    "severity": 3,
+    "severity_label": "high"
+   }
+  },
+  {
+   "destination": {
+    "port": 80,
+    "ip": "192.168.100.188"
+   },
+   "rule": {
+    "name": "ET EXPLOIT Apache log4j RCE Attempt - lower/upper TCP Bypass M2 (CVE-2021-44228)",
+    "category": "Attempted Administrator Privilege Gain",
+    "uuid": "2034700"
+   },
+   "source": {
+    "port": 49276,
+    "ip": "192.168.100.50"
+   },
+   "network": {
+    "community_id": "1:YL2ygx4Zm9bn1djuYdyLghe/FuA=",
+    "data": {
+     "decoded": "GET /?x=$jndi:ldap://127.0.0.1:1389/a HTTP/1.1\r\nHost: 192.168.100.188\r\nUser-Agent: ${jndi:ldap://127.0.0.1:1389/a}\r\nAccept: */*\r\n\r\n"
+    }
+   },
+   "@timestamp": "2026-11-29T07:17:56.601Z",
+   "event": {
+    "severity": 3,
+    "severity_label": "high"
+   }
+  },
+  {
+   "destination": {
+    "port": 80,
+    "ip": "192.168.100.188"
+   },
+   "rule": {
+    "name": "ET EXPLOIT Apache log4j RCE Attempt (tcp ldap) (Outbound) (CVE-2021-44228)",
+    "category": "Attempted Administrator Privilege Gain",
+    "uuid": "2034759"
+   },
+   "source": {
+    "port": 49276,
+    "ip": "192.168.100.50"
+   },
+   "network": {
+    "community_id": "1:YL2ygx4Zm9bn1djuYdyLghe/FuA=",
+    "data": {
+     "decoded": "GET /?x=$jndi:ldap://127.0.0.1:1389/a HTTP/1.1\r\nHost: 192.168.100.188\r\nUser-Agent: ${jndi:ldap://127.0.0.1:1389/a}\r\nAccept: */*\r\n\r\n"
+    }
+   },
+   "@timestamp": "2026-11-29T07:17:56.601Z",
+   "event": {
+    "severity": 3,
+    "severity_label": "high"
+   }
+  },
+  {
+   "destination": {
+    "port": 80,
+    "ip": "192.168.100.188"
+   },
+   "rule": {
+    "name": "ET EXPLOIT Apache log4j RCE Attempt - lower/upper TCP Bypass M2 (Outbound) (CVE-2021-44228)",
+    "category": "Attempted Administrator Privilege Gain",
+    "uuid": "2034800"
+   },
+   "source": {
+    "port": 49276,
+    "ip": "192.168.100.50"
+   },
+   "network": {
+    "community_id": "1:YL2ygx4Zm9bn1djuYdyLghe/FuA=",
+    "data": {
+     "decoded": "GET /?x=$jndi:ldap://127.0.0.1:1389/a HTTP/1.1\r\nHost: 192.168.100.188\r\nUser-Agent: ${jndi:ldap://127.0.0.1:1389/a}\r\nAccept: */*\r\n\r\n"
+    }
+   },
+   "@timestamp": "2026-11-29T07:17:56.601Z",
+   "event": {
+    "severity": 3,
+    "severity_label": "high"
+   }
+  },
+  {
+   "destination": {
+    "port": 80,
+    "ip": "192.168.100.188"
+   },
+   "rule": {
+    "name": "ET SCAN Sqlmap SQL Injection Scan",
+    "category": "Attempted Information Leak",
+    "uuid": "2008538"
+   },
+   "source": {
+    "port": 60512,
+    "ip": "192.168.100.50"
+   },
+   "network": {
+    "community_id": "1:Y/iMSa4D8M3tdQ8E7f/BD08vDts=",
+    "data": {
+     "decoded": "GET /?id=1 HTTP/1.1\r\nHost: 192.168.100.188\r\nUser-Agent: sqlmap/1.7.2#stable\r\nAccept: */*\r\n\r\n"
+    }
+   },
+   "@timestamp": "2026-11-29T07:17:04.483Z",
+   "event": {
+    "severity": 2,
+    "severity_label": "medium"
+   }
+  },
+  {
+   "destination": {
+    "port": 80,
+    "ip": "192.168.100.188"
+   },
+   "rule": {
+    "name": "ET WEB_SERVER WEB-PHP phpinfo access",
+    "category": "Information Leak",
+    "uuid": "2019526"
+   },
+   "source": {
+    "port": 57580,
+    "ip": "192.168.100.50"
+   },
+   "network": {
+    "community_id": "1:y9fhMsSBUp3avlDDcOw5BJb3BAM=",
+    "data": {
+     "decoded": "GET /phpinfo.php HTTP/1.1\r\nHost: 192.168.100.188\r\nUser-Agent: curl/8.20.0\r\nAccept: */*\r\n\r\n"
+    }
+   },
+   "@timestamp": "2026-11-29T07:16:24.613Z",
+   "event": {
+    "severity": 2,
+    "severity_label": "medium"
+   }
+  },
+  {
+   "destination": {
+    "port": 80,
+    "ip": "192.168.100.188"
+   },
+   "rule": {
+    "name": "ET HUNTING curl User-Agent to Dotted Quad",
+    "category": "Potentially Bad Traffic",
+    "uuid": "2034567"
+   },
+   "source": {
+    "port": 57580,
+    "ip": "192.168.100.50"
+   },
+   "network": {
+    "community_id": "1:y9fhMsSBUp3avlDDcOw5BJb3BAM=",
+    "data": {
+     "decoded": "GET /phpinfo.php HTTP/1.1\r\nHost: 192.168.100.188\r\nUser-Agent: curl/8.20.0\r\nAccept: */*\r\n\r\n"
+    }
+   },
+   "@timestamp": "2026-11-29T07:16:24.613Z",
+   "event": {
+    "severity": 2,
+    "severity_label": "medium"
+   }
+  },
+  {
+   "destination": {
+    "port": 80,
+    "ip": "192.168.100.188"
+   },
+   "rule": {
+    "name": "ET HUNTING curl User-Agent to Dotted Quad",
+    "category": "Potentially Bad Traffic",
+    "uuid": "2034567"
+   },
+   "source": {
+    "port": 57578,
+    "ip": "192.168.100.50"
+   },
+   "network": {
+    "community_id": "1:zdSpqJtiWlZFxZp4Mf9niwpthVc=",
+    "data": {
+     "decoded": "GET /.git/config HTTP/1.1\r\nHost: 192.168.100.188\r\nUser-Agent: curl/8.20.0\r\nAccept: */*\r\n\r\n"
+    }
+   },
+   "@timestamp": "2026-11-29T07:16:24.576Z",
+   "event": {
+    "severity": 2,
+    "severity_label": "medium"
+   }
+  },
+  {
+   "destination": {
+    "port": 80,
+    "ip": "192.168.100.188"
+   },
+   "rule": {
+    "name": "ET HUNTING curl User-Agent to Dotted Quad",
+    "category": "Potentially Bad Traffic",
+    "uuid": "2034567"
+   },
+   "source": {
+    "port": 57566,
+    "ip": "192.168.100.50"
+   },
+   "network": {
+    "community_id": "1:oa0wqvsClmTjXN6u+4YmkqCdVuw=",
+    "data": {
+     "decoded": "GET /.env HTTP/1.1\r\nHost: 192.168.100.188\r\nUser-Agent: curl/8.20.0\r\nAccept: */*\r\n\r\n"
+    }
+   },
+   "@timestamp": "2026-11-29T07:16:24.547Z",
+   "event": {
+    "severity": 2,
+    "severity_label": "medium"
+   }
+  },
+  {
+   "destination": {
+    "port": 80,
+    "ip": "192.168.100.188"
+   },
+   "rule": {
+    "name": "ET HUNTING curl User-Agent to Dotted Quad",
+    "category": "Potentially Bad Traffic",
+    "uuid": "2034567"
+   },
+   "source": {
+    "port": 39046,
+    "ip": "192.168.100.50"
+   },
+   "network": {
+    "community_id": "1:mnA+LdOK/9x9jVexgu7E5X4WKbc=",
+    "data": {
+     "decoded": "GET /../../../../etc/passwd HTTP/1.1\r\nHost: 192.168.100.188\r\nUser-Agent: curl/8.20.0\r\nAccept: */*\r\n\r\n"
+    }
+   },
+   "@timestamp": "2026-11-29T07:15:30.990Z",
+   "event": {
+    "severity": 2,
+    "severity_label": "medium"
+   }
+  },
+  {
+   "destination": {
+    "port": 80,
+    "ip": "192.168.100.188"
+   },
+   "rule": {
+    "name": "ET WEB_SERVER /etc/passwd Detected in URI",
+    "category": "Attempted Information Leak",
+    "uuid": "2049400"
+   },
+   "source": {
+    "port": 39046,
+    "ip": "192.168.100.50"
+   },
+   "network": {
+    "community_id": "1:mnA+LdOK/9x9jVexgu7E5X4WKbc=",
+    "data": {
+     "decoded": "GET /../../../../etc/passwd HTTP/1.1\r\nHost: 192.168.100.188\r\nUser-Agent: curl/8.20.0\r\nAccept: */*\r\n\r\n"
+    }
+   },
+   "@timestamp": "2026-11-29T07:15:30.990Z",
+   "event": {
+    "severity": 2,
+    "severity_label": "medium"
+   }
+  },
+  {
+   "destination": {
+    "port": 80,
+    "ip": "192.168.100.188"
+   },
+   "rule": {
+    "name": "ET HUNTING curl User-Agent to Dotted Quad",
+    "category": "Potentially Bad Traffic",
+    "uuid": "2034567"
+   },
+   "source": {
+    "port": 47482,
+    "ip": "192.168.100.50"
+   },
+   "network": {
+    "community_id": "1:smS/vFnO58MKWrZ3FxCBT495EJA=",
+    "data": {
+     "decoded": "GET /?x=$jndi:ldap://127.0.0.1:1389/a HTTP/1.1\r\nHost: 192.168.100.188\r\nUser-Agent: curl/8.20.0\r\nAccept: */*\r\n\r\n"
+    }
+   },
+   "@timestamp": "2026-11-29T07:13:38.748Z",
+   "event": {
+    "severity": 2,
+    "severity_label": "medium"
+   }
+  }
+ ]
+}
