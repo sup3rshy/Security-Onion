@@ -17,6 +17,23 @@ module.exports = {
       notes: "Kịch bản duy nhất trong ba kịch bản này có alert tự động.",
     },
     {
+      layout: "table",
+      title: "Tính năng → công nghệ hỗ trợ",
+      colW: [4.0, 3.7, 4.63],
+      head: ["Tính năng cần chứng minh", "Công nghệ", "Kết quả trong lab"],
+      rows: [
+        ["Phát hiện dò quét web", { t: "Suricata + rule ET", mono: false }, "20 alert ≥ medium; Log4j sid 2034647 mức high"],
+        ["Đọc nội dung tấn công", { t: "Alert · network.data.decoded", mono: true }, "Request HTTP gốc, gồm cả payload JNDI"],
+        ["Lọc theo rule, thời gian", { t: "SOC · Alerts và Hunt", mono: false }, "60 alert / 15 nhóm; Hunt log4j = 14 alert"],
+        ["Bằng chứng gói tin", { t: "Suricata PCAP", mono: true }, "Payload JNDI còn trong bộ đệm, 637 gói"],
+        ["Kiểm chứng web", { t: "Zeek · zeek.http", mono: true }, "Method, URI, User-Agent, status"],
+      ],
+      rowH: 0.62,
+      fontSize: 14,
+      takeaway: "Kịch bản duy nhất có alert tự động: detection, triage và bằng chứng đều có công nghệ riêng.",
+      notes: "Nhấn: không viết custom rule — dùng bộ ET đang bật, chỉ chọn request khớp signature.",
+    },
+    {
       layout: "cards",
       title: "Bốn nhóm request, không khai thác gì",
       chip: "Kali 192.168.100.50  →  Apache 2.2.8 · 192.168.100.188:80",

@@ -1,4 +1,4 @@
-// Dựng slide cho Scenario 1, 5, 6:
+// Dựng slide cho Scenario 1–6:
 //   cd src/slides && npm install && npm run build      (ra file .pptx)
 //   npm run pdf                                        (cần LibreOffice, ra file .pdf)
 const path = require("path");

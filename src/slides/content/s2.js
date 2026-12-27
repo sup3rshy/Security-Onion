@@ -17,6 +17,23 @@ module.exports = {
       notes: "Kịch bản 2: một hành vi được nhìn từ bốn phía. Câu hỏi: lớp nào trả lời được câu gì?",
     },
     {
+      layout: "table",
+      title: "Tính năng → công nghệ hỗ trợ",
+      colW: [4.0, 3.7, 4.63],
+      head: ["Tính năng cần chứng minh", "Công nghệ", "Kết quả trong lab"],
+      rows: [
+        ["Phát hiện dò mật khẩu", { t: "Suricata + bộ rule ET", mono: false }, "ET SCAN Potential SSH Scan · sid 2001219 · medium"],
+        ["Đo quy mô và thời điểm", { t: "Zeek · zeek.ssh", mono: true }, "7 phiên trong 3 phút, cùng IP nguồn"],
+        ["Bằng chứng ở mức gói", { t: "Suricata PCAP", mono: true }, "2.395 gói; chỉ banner, 0 chuỗi mật khẩu"],
+        ["Tài khoản bị dò + kết quả", { t: "Không có agent trên máy đích", c: RED, b: true }, "Phải đọc auth.log trực tiếp trên máy"],
+        ["Truy vấn, điều tra", { t: "SOC · Hunt", mono: false }, "rule.name:*SSH* → 18 alert"],
+      ],
+      rowH: 0.62,
+      fontSize: 14,
+      takeaway: "Bốn tính năng, bốn công nghệ — không công nghệ nào làm được hết một mình.",
+      notes: "Khung thầy yêu cầu: mỗi tính năng chỉ ra công nghệ đảm nhiệm. Dòng đỏ là chỗ lớp mạng không trả lời được, dẫn sang Kịch bản 4.",
+    },
+    {
       layout: "figure",
       stack: true,
       title: "Kiến trúc: sensor thụ động trên VMnet2",

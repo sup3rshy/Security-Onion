@@ -1,6 +1,6 @@
 # Slide Scenario 1–6
 
-Bộ slide (16:9) dựng bằng `pptxgenjs`, lấy nội dung và ảnh từ `src/scenarios/s1|s2|s3|s4|s5|s6`. Hiện có **42 trang**.
+Bộ slide (16:9) dựng bằng `pptxgenjs`, lấy nội dung và ảnh từ `src/scenarios/s1|s2|s3|s4|s5|s6`. Hiện có **46 trang**.
 
 ```bash
 cd src/slides
