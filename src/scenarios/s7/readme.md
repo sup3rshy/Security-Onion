@@ -94,7 +94,7 @@ event.module: endpoint and event.kind: alert
 | WSL2 | 172.22.72.179/20 (NAT) |
 | Deno (cũ) | `deno.exe` (signed); loader `scripts/deno_loader.js` — đã bỏ |
 | Bun | `bun.exe` v1.5.0 (162.563.160 B, Authenticode Codeblog CORP) tại `C:\Program Files\Bun\bun.exe`; loader `scripts/bun_loader.js` |
-| Staging | `/home/sup3rshy/s7stage/`: `bun.exe`, `bun_loader.js`, `run_bun.bat`, `stage.bat`, `demon.x64.bin`, `deno.exe`, `loader.js` (bản trong staging của `scripts/deno_loader.js`), `serve.sh` (:8080) |
+| Staging | `/home/sup3rshy/s7stage/`: `bun.exe`, `bun_loader.js`, `run_bun.bat`, `stage.bat`, `demon.x64.bin`, `deno.exe`, `loader.js` (bản staging của `scripts/deno_loader.js`; khác chút: comment + chuỗi log RX→RWX), `serve.sh` (:8080) |
 
 ## 8. BYOSI — Bun (bun:ffi) nạp Demon shellcode
 

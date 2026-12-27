@@ -154,7 +154,7 @@ Quan sát:
 - Elastic Defend: **7** alert `Suspicious JavaScript Execution via Deno` (rule.id ff18d24b…),
   11:28:50.662Z–11:28:56.968Z, `event.type: ["info","allowed"]` (detect, không chặn).
 - Cửa sổ 15 phút kết thúc ~11:31Z (11:16–11:31Z): Sysmon có **14** `cmd.exe` + **7** `deno.exe`
-  (lý do chuyển sang Bun vì stage cũ bị lặp lệnh — thiếu `{.break.}`).
+  (stage cũ chạy lặp do thiếu `{.break.}`; lý do chuyển sang Bun là 7 alert của rule Deno).
 - Đây là giai đoạn trước khi đổi runtime sang Bun (từ 12:34Z); cửa sổ đo chính (12:20–12:55Z) không gồm 11:28Z
   nên bảng 7 alert ở §5 không có rule Deno.
 - Cả ngày 27/12: **265** alert endpoint — 95 Unbacked Shellcode from Unsigned Module, 36 Suspicious PowerShell

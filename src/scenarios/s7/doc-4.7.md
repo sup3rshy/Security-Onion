@@ -68,7 +68,7 @@ HFS 2.3m ghép tham số `search` vào nội dung trước khi template engine x
     /?n=%0A&cmd=<lệnh URL-enc>&search=%25xxx%25url%25:%password%}{.exec|{.?cmd.}|timeout=15|out=abc.}{.break.}
 
 - `%25` → `%` kích hoạt symbol `%url%` echo phần URL vào template;
-- `:%password%}` thoát escape để chèn macro `{.exec|{.?cmd.}|timeout=15|out=abc.}` — lấy chuỗi lệnh từ tham số `cmd` và chạy (nhánh captureExec; cả hai nhánh đều `out=abc`; `--show` dùng thêm khối `{.?n.}RESULT:{.?n.}{.^abc.}===={.?n.}` để in output nhưng thiếu `{.break.}` nên chạy lặp);
+- `:%password%}` thoát escape để chèn macro `{.exec|{.?cmd.}|timeout=15|out=abc.}` — lấy chuỗi lệnh từ tham số `cmd` và chạy (nhánh captureExec; cả hai nhánh đều `out=abc`; `--show` dùng thêm khối `{.?n.}{.?n.}RESULT:{.?n.}{.^abc.}===={.?n.}` để in output nhưng thiếu `{.break.}` nên chạy lặp);
 - `{.break.}` để HFS dừng xử lý template sau lần đầu — **thiếu nó, mỗi request chạy lệnh nhiều lần**: đo được 7 lần tải `stage.bat` trong một request (12:29:57 và 12:34:34); cửa sổ 15 phút 11:16–11:31Z có 14 `cmd.exe` + 7 `deno.exe` (đo lúc 11:31Z; evidence §8). Sau khi thêm `{.break.}`: 1 request = 1 tiến trình.
 
 Lệnh chạy dưới user của `hfs.exe` (`windows`) và **không dùng PowerShell** — dùng thẳng `cmd /c`; chỉ thử một lần `powershell -enc` và đã bỏ vì OPSEC kém.
@@ -121,7 +121,7 @@ Tổng trong cửa sổ: **193** alert Suricata, **74** `zeek.http`, **74** `zee
 |---|---|---|---|---|
 | Phát hiện khai thác web | Suricata — ET WEB_SPECIFIC_APPS Rejetto HFS Template Injection (CVE-2024-23692) | network | 22 alert / 35 phút | N1 |
 | Dựng lại phiên web | Zeek — `zeek.http` | network | 22 request exploit `GET /?…&cmd=…&search=…` — 200 OK | N2 |
-| Nhận diện tệp đã tải | Zeek — `zeek.file` (size, md5/sha1) | network | stage.bat 293 B; bun.exe 162.563.160 B (không md5); bun_loader.js 1.458 B; run_bun.bat 136 B (bản cũ 132 B); demon.x64.bin 101.375 B | N3 |
+| Nhận diện tệp đã tải | Zeek — `zeek.file` (size, md5; sha256 đối chiếu local) | network | stage.bat 293 B; bun.exe 162.563.160 B (không md5); bun_loader.js 1.458 B; run_bun.bat 136 B (bản cũ 132 B); demon.x64.bin 101.375 B | N3 |
 | Phát hiện tải công cụ / shellcode | Suricata — ET INFO Python SimpleHTTP ServerBanner (52), ET HUNTING curl UA to Dotted Quad (49), ET HUNTING Rejetto HTTP File Server Response (22), 4 rule PE/.bin ×9 (36), ET HUNTING Generic .bin download (3), rule khác (6) | network | các rule bắn đúng lúc tải; tổng 193 | N4 |
 | Phát hiện kênh C2 TLS | Suricata — ET ATTACK_RESPONSE Havoc/Sliver Framework TLS Certificate Observed | network | **3** alert (12:34:59, 12:39:43, 12:51:48) | N5 |
 | Kết nối C2 | Zeek — `zeek.conn` + `zeek.ssl` | network | 54 kết nối .130→.100.1 (52×8080, 2×443 đã đóng), 3 SSL | N6 |
@@ -133,7 +133,7 @@ Tổng trong cửa sổ: **193** alert Suricata, **74** `zeek.http`, **74** `zee
 
 | Câu hỏi điều tra | Network (Zeek · Suricata · PCAP) | Agent (Sysmon · Defend) |
 |---|---|---|
-| Có hoạt động không? | Có — 22 request exploit, kết nối tải file (8080), 2 kết nối C2 (443) | Có — 138 process create; 7 alert |
+| Có hoạt động không? | Có — 22 request exploit, kết nối tải file (8080), 2 kết nối C2 (443) đã đóng (kết nối thứ 3 còn mở, chưa có bản ghi) | Có — 138 process create; 7 alert |
 | Lệnh gì được chạy? | **thấy** — lệnh nằm ngay trong query string `cmd=` của URI | command line đầy đủ (cmd / curl / bun) |
 | Tiến trình nào? | không thấy tên tiến trình; suy từ lệnh | `hfs.exe → cmd.exe → curl.exe / bun.exe` |
 | Tải gì về? | `zeek.file` size + md5 (bun.exe 162.563.160 B, demon.x64.bin 101.375 B) | file + hash (Sysmon) |
