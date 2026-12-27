@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A university project (UIT NT204, group 10) that demonstrates **Security Onion 3.4** (Suricata, Zeek, PCAP, Elastic Agent/Fleet, SOC console) as an IDS/NSM platform. It is **documentation plus lab scripts**, not an application: there is no build system, test suite, or linter. Content is written in **Vietnamese** — keep new docs/comments in Vietnamese and match the existing tone (ATT&CK mapping, "câu hỏi cần trả lời", Hunt queries, evidence checklists).
 
-Contributors are credited in the top-level `Readme.md` (Nhan_laptop, Lvy-H, Supershy). The scenarios kept in this repo target KVM/libvirt + Docker.
+Contributors are credited in the top-level `Readme.md` (Nhan_laptop, Lvy-H, Supershy). The scenarios kept in this repo target KVM/libvirt + Docker (S1, S5, S6) and VMware Workstation (S2–S4, S7).
 
 Implemented and verified: **S1, S5, S6** (KVM/libvirt); **S2, S3, S4** (VMware Workstation lab, `src/scenarios/s2|s3|s4/`); **S7** (VMware lab + WSL2 attacker, HFS 2.3m CVE-2024-23692 → BYOSI Bun → C2 Havoc; `src/scenarios/s7/`, added 2026-12-27, chạy tới session C2; discovery/exfil chưa chạy). Các lab VMware dùng dải `192.168.100.0/24` + `192.168.182.0/24` — đừng giả định `lab-*.sh` của KVM áp dụng được.
 
@@ -16,7 +16,7 @@ Implemented and verified: **S1, S5, S6** (KVM/libvirt); **S2, S3, S4** (VMware W
 - `src/scenarios/s1|s2|s3|s4|s5|s6|s7/` — one directory per scenario, each with a `readme.md` (walkthrough, SOC/Hunt queries, verified vs. not-yet-verified table). Each also holds `doc-4.N.md` (see "Word report" below) and an `evidence/` folder.
 - `assets/` — diagrams referenced by `Readme.md`. `topology_lab.png/.svg` is an **outdated** S1 diagram (says Kali, `vnet5`, `rocky9`) and is not used; the current diagrams are `s1-topology.*`, `s5-topology.svg`, `s6/evidence/s6-01-topology.png`.
 - `Security-Onion-IDS-Project-refer-project/` — a copy of a reference project from another group, git-ignored. Treat it as read-only reference material, not part of this project.
-- `.gitignore` excludes `*.pcap`, `*.pcapng`, `*.log`, `*.tar.gz`, `*.iso`, `*.mp4`, `*.pptx`, `*.docx`, `*.pdf`, `*.xlsx`, `file_iso/`, `.keys/`, `.agent/`, `.env`, `node_modules/` (some of these files are present in the tree but never committed). `file_iso/` holds the 13 GB Security Onion ISO.
+- `.gitignore` excludes `*.pcap`, `*.pcapng`, `*.log`, `*.tar.gz`, `*.iso`, `*.mp4`, `*.pptx`, `*.docx`, `*.pdf`, `*.xlsx`, `file_iso/`, `.keys/`, `.agent/`, `.env`, `node_modules/`, `*.exe`, `*.bin`, `*.dll` (some of these files are present in the tree but never committed). `file_iso/` holds the 13 GB Security Onion ISO.
 
 The old `scenarios_step_by_step.md`, `scenarios_report.md` and `technology-docs.md` were deleted; they exist only in git history and described an outdated two-segment `br-ext`/`br-int` design. Do not link to them or assume they exist.
 

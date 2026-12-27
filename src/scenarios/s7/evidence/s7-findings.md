@@ -15,7 +15,7 @@ Index theo ngày (ds-logs-*). Truy vấn ES chạy bằng so-elasticsearch-query
 | N6 | zeek.conn + zeek.ssl (.130→.100.1) | §3 |
 | H1 | Sysmon process create — 138 (86 cmd, 49 curl, 3 bun) | §4 |
 | H2 | Elastic Defend — 7 alert / 5 rule | §5 |
-| H3 | Havoc client — 3 session (ảnh s7-01-havoc-sessions.png) | §3 |
+| H3 | Havoc client — 3 session (ảnh s7-02-havoc-sessions.png) | §3 |
 
 ## 1. Suricata — .ds-logs-suricata.alerts-so-*
 
@@ -89,7 +89,7 @@ Sau khi thêm {.break.}: 1 request = 1 tiến trình.
 - zeek.ssl: 3 bản ghi (12:34:59.738Z, 12:39:43.737Z, 12:51:48.726Z), nguồn 192.168.100.130, SNI null (kết nối theo IP).
 - Suricata bắt chứng chỉ TLS của Havoc: 3 alert (xem §1).
 - Host: Get-NetTCPConnection → 192.168.100.1:443 ← 192.168.100.130:53370 ESTABLISHED.
-- Havoc client (ảnh s7-01-havoc-sessions.png): 3 session:
+- Havoc client (ảnh s7-02-havoc-sessions.png): 3 session:
 
 | ID | External | Internal | User | Computer | Process | PID |
 |---|---|---|---|---|---|---|
@@ -134,8 +134,8 @@ Quan sát:
 
 ## 6. Ảnh
 
-- s7-01-havoc-sessions.png — Havoc client, 3 session bun.exe.
-- s7-02-havoc-listener.png — cấu hình listener: Hosts = 192.168.100.1, PortBind/PortConn = 443, bind 0.0.0.0.
+- s7-01-havoc-listener.png — cấu hình listener: Hosts = 192.168.100.1, PortBind/PortConn = 443, bind 0.0.0.0.
+- s7-02-havoc-sessions.png — Havoc client, 3 session bun.exe.
 
 ## 7. Truy vấn hunt (Kibana / SOC Hunt)
 

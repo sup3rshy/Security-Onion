@@ -369,12 +369,12 @@ Conclusion
 | Scenario | Attack Technique | MITRE ATT&CK ID | Security Onion Data Source | Primary Detection / Artifact |
 | :--- | :--- | :--- | :--- | :--- |
 | **1. Reconnaissance** | Network Service Scanning | `T1046` | Zeek (`conn.log`) | 1.000 sự kiện `zeek.conn` từ một nguồn tới 1.000 cổng; cổng đóng `REJ` |
-| **2. SSH Authentication Attack** | Brute Force / Valid Accounts | `T1110`, `T1078` | Zeek (`conn`, `ssh`), Suricata, PCAP | 18 alert SSH; PCAP 2.395 gói chỉ có banner, 0 chuỗi mật khẩu |
+| **2. SSH Authentication Attack** | Brute Force: Password Guessing | `T1110.001` | Zeek (`conn`, `ssh`), Suricata, PCAP; `auth.log` (6 `Failed password`) | 18 alert SSH; PCAP 2.395 gói chỉ có banner, 0 chuỗi mật khẩu |
 | **3. Web Attack Detection** | Active Scanning / Exploit Public-Facing | `T1595.002`, `T1190` | Suricata ET rules | 20 alert: Log4j (sid 2034647, high), `/etc/passwd` (sid 2049400, medium) |
 | **4. Endpoint Windows** | Command & Scripting / Security Software Discovery | `T1059.001`, `T1518.001` | Sysmon (`event.code:1`), Elastic Defend | 818 Sysmon/24h, 812 Defend/24h, 8 alert; VMnet2: 0 phiên, 434 khung L2 |
-| **7. Web Exploitation → BYOSI → C2** | Exploit Public-Facing / JavaScript / Ingress / C2 / Encrypted Channel | `T1190`, `T1059.007`, `T1105`, `T1071.001`, `T1573` | Suricata ET (CVE-2024-23692, Havoc TLS), Zeek (`http`, `file`, `conn`, `ssl`), PCAP | 22 alert CVE, 3 Havoc TLS, 22 request exploit, 3 session C2; EDR 7 alert (không né được memory signature) |
 | **5. Network Visibility** | Baseline telemetry (không phải kỹ thuật tấn công) | `N/A` | Zeek (`conn`, `dns`, `http`), Suricata, PCAP qua đường inline | Zeek event giữa mọi cặp container + PCAP; traffic cùng cổng không xuất hiện |
 | **6. Host Visibility** | Valid Accounts (minh họa) | `T1078` | Elastic Agent (`system.auth`) + Zeek (`conn`, `ssh`) + PCAP | Host: `user.name`, `source.ip:port`, `publickey`, `success`. Mạng: chỉ kết nối và banner, không user, không nội dung |
+| **7. Web Exploitation → BYOSI → C2** | Exploit Public-Facing / JavaScript / Ingress / C2 / Encrypted Channel | `T1190`, `T1059.007`, `T1105`, `T1071.001`, `T1573` | Suricata ET (CVE-2024-23692, Havoc TLS), Zeek (`http`, `file`, `conn`, `ssl`), PCAP | 22 alert CVE, 3 Havoc TLS, 22 request exploit, 3 session C2; EDR 7 alert (không né được memory signature) |
 
 
 ## Tài liệu và script theo scenario
