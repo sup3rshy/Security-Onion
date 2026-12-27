@@ -46,7 +46,7 @@ Ghi chú: WSL2 đi qua NAT của host → trên VMnet2 traffic của attacker/C2
 |---|---|---|
 | Phát hiện khai thác web | Suricata — ET WEB_SPECIFIC_APPS Rejetto HFS Template Injection (CVE-2024-23692) | 22 alert kèm URI/payload |
 | Dựng lại phiên web | `zeek.http` / `zeek.conn` | request/response, URI chứa lệnh `cmd=` |
-| Nhận diện file tải | `zeek.file` (size, md5) | stage.bat 293 B; bun.exe 162.563.160 B; bun_loader.js 1.458 B; demon.x64.bin 101.375 B |
+| Nhận diện file tải | `zeek.file` (size, md5) | stage.bat 293 B; bun.exe 162.563.160 B; bun_loader.js 1.458 B; run_bun.bat 136 B; demon.x64.bin 101.375 B |
 | Phát hiện C2 | Suricata — ET ATTACK_RESPONSE Havoc/Sliver Framework TLS Certificate Observed | 3 alert (12:34:59, 12:39:43, 12:51:48) |
 | Bằng chứng gói tin | PCAP (Stenographer) | trích từ alert/hunt row (`suricata.capture_file`) |
 | Host visibility | Elastic Defend + Sysmon (agent) | 7 alert/5 rule; Sysmon command line |
@@ -82,7 +82,7 @@ event.module: endpoint and event.kind: alert
 | Giai đoạn Bun (`scripts/bun_loader.js`, `run_bun.bat`, `stage.bat`) | chạy 3 lần: 12:34, 12:39, 12:51 |
 | C2 session | xong (3 session) |
 | discovery / exfil | **chưa chạy** |
-| doc-4.7 + evidence | xong (đang review) |
+| doc-4.7 + evidence | xong (đã review) |
 
 ## 7. Hạ tầng tấn công (Ubuntu WSL2)
 
@@ -94,7 +94,7 @@ event.module: endpoint and event.kind: alert
 | WSL2 | 172.22.72.179/20 (NAT) |
 | Deno (cũ) | `deno.exe` (signed); loader `scripts/deno_loader.js` — đã bỏ |
 | Bun | `bun.exe` v1.5.0 (162.563.160 B, Authenticode Codeblog CORP) tại `C:\Program Files\Bun\bun.exe`; loader `scripts/bun_loader.js` |
-| Staging | `/home/sup3rshy/s7stage/`: `bun.exe`, `bun_loader.js`, `run_bun.bat`, `stage.bat`, `demon.x64.bin`, `deno.exe`, `deno_loader.js`/`loader.js`, `serve.sh` (:8080) |
+| Staging | `/home/sup3rshy/s7stage/`: `bun.exe`, `bun_loader.js`, `run_bun.bat`, `stage.bat`, `demon.x64.bin`, `deno.exe`, `loader.js` (bản trong staging của `scripts/deno_loader.js`), `serve.sh` (:8080) |
 
 ## 8. BYOSI — Bun (bun:ffi) nạp Demon shellcode
 
@@ -111,11 +111,11 @@ sang **Bun** (bun.exe Authenticode: O=Codeblog CORP, DigiCert; repo không có r
 Bun FFI → `VirtualAllocExNuma` RWX → `memcpy` → gọi shellcode qua callback `EnumUILanguagesW`.
 Lưu ý: BYOSI tránh được nhóm rule theo tiến trình/chữ ký module, nhưng hành vi + memory signature vẫn bị Defend bắt.
 
-### EDR thực tế trên host (27/12, cửa sổ 12:20–12:55Z: 7 alert / 5 rule)
+### EDR thực tế trên host (27/12): 7 alert / 5 rule trong cửa sổ 12:20–12:55Z, cộng dòng Deno 11:28Z (7 alert, ngoài cửa sổ)
 
 | Rule | Khi nào | Cách xử lý |
 |---|---|---|
-| Suspicious JavaScript Execution via Deno | lúc chạy Deno (11:28Z, 7 alert) | đổi sang Bun |
+| Suspicious JavaScript Execution via Deno | 11:28Z (ngoài cửa sổ), 7 alert | đổi sang Bun |
 | Suspicious PowerShell Execution | chỉ khi dùng `--ps` (powershell -enc) | dùng plain `cmd /c` |
 | Shellcode API behavior from a signed module | bun.exe chạy từ `C:\Users\windows` | rule loại trừ provenance dưới `c:\program files\*` → đặt bun.exe ở `C:\Program Files\Bun\` thì hết (đã thử). Token HFS không ghi được Program Files → cần admin |
 | Windows.Trojan.Generic (memory_signature) | memory scan trên Demon | vẫn báo (event allowed — detect, không chặn); C2 vẫn ESTABLISHED; chưa né |

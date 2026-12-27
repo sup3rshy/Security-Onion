@@ -5,7 +5,7 @@
 Cơ chế: tham số 'search' được echo vào template trước khi HFS xử lý macro.
   %25xxx%25url%25:%password%}   -> kích hoạt symbol %url% + thoát escape
   {.exec|{.?cmd.}|...}           chạy chuỗi trong tham số 'cmd'
-  {.break.}                      chặn HFS xử lý template lần nữa (nếu không: exec chạy 3-4 lần/request!)
+  {.break.}                      chặn HFS xử lý template lần nữa (nếu không: exec chạy nhiều lần (đo được 7))
 
 Chế độ:
   (mặc định)     1 lần/request, KHÔNG in output:
