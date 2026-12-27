@@ -1,12 +1,12 @@
-# Slide Scenario 1–6
+# Slide Scenario 1–7
 
-Bộ slide (16:9) dựng bằng `pptxgenjs`, lấy nội dung và ảnh từ `src/scenarios/s1|s2|s3|s4|s5|s6`. Hiện có **46 trang**.
+Bộ slide (16:9) dựng bằng `pptxgenjs`, lấy nội dung và ảnh từ `src/scenarios/s1|s2|s3|s4|s5|s6|s7`. Hiện có **54 trang**.
 
 ```bash
 cd src/slides
 npm install
-npm run build      # security-onion-s1-s6.pptx (lời thoại nằm trong ghi chú người nói)
-npm run pdf        # cần LibreOffice, ra security-onion-s1-s6.pdf
+npm run build      # security-onion-s1-s7.pptx (lời thoại nằm trong ghi chú người nói)
+npm run pdf        # cần LibreOffice, ra security-onion-s1-s7.pdf
 ```
 
 Cấu trúc:

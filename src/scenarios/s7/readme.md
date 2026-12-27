@@ -14,6 +14,10 @@ Chứng minh Security Onion phát hiện và điều tra được một chuỗi 
 - Hậu khai thác: discovery, exfil — **chưa chạy**.
 - Người phòng thủ: SOC Alerts → Hunt → PCAP → Detections.
 
+> **Quá trình nâng cấp (v0 → v3):** msf/meterpreter → PoC SSTI tay → Deno → Bun. Đọc
+> [evolution-msf-to-byosi.md](evolution-msf-to-byosi.md) để thấy vì sao từng vòng bị bỏ: 147 alert Critical
+> (13:57 +07), 7 alert Deno, 7 alert/5 rule trong cửa sổ, 265 alert endpoint cả ngày.
+
 ## 2. Mô hình
 
 | Máy | Dải | IP | Vai trò |
@@ -120,6 +124,24 @@ Lưu ý: BYOSI tránh được nhóm rule theo tiến trình/chữ ký module, n
 | Shellcode API behavior from a signed module | bun.exe chạy từ `C:\Users\windows` | rule loại trừ provenance dưới `c:\program files\*` → đặt bun.exe ở `C:\Program Files\Bun\` thì hết (đã thử). Token HFS không ghi được Program Files → cần admin |
 | Windows.Trojan.Generic (memory_signature) | memory scan trên Demon | vẫn báo (event allowed — detect, không chặn); C2 vẫn ESTABLISHED; chưa né |
 | Library Loaded via a CallBack Function; Execution from Suspicious Stack Trailing Bytes | lần chạy 12:51 | chưa né |
+
+### Windows Defender & "Register as antivirus"
+
+Elastic Defend chỉ đăng ký làm AV khi bật *Register as antivirus*; mặc định *Sync with malware protection level* —
+chỉ tự bật khi malware protection ở mức **block/prevent**. Lab này đặt malware mode = **detect** để HFS không bị xoá,
+nên Elastic **không thay** Windows Defender: Security Center vẫn thấy cả hai (Windows Defender + Elastic Security),
+Defender Real-Time Protection vẫn bật (Tamper Protection = True). Đã thêm exclusion `C:\hfs` và
+`C:\Program Files\Bun`.
+
+### Sau khi revert snapshot
+
+- Mất `C:\Program Files\Bun` (không còn bun.exe) → chạy `setup_bun_pf.bat` bằng admin (hoặc copy tay từ
+  `C:\Users\windows\bun.exe`) rồi mới chạy chuỗi; nếu không, `run_bun.bat` fallback sang bản user dir và rule
+  *Shellcode API behavior from a signed module* sẽ bắn lại.
+- `stage.bat` tải `bun.exe` về `C:\Users\windows`, `run_bun.bat` ưu tiên `C:\Program Files\Bun\bun.exe`,
+  fallback `C:\Users\windows\bun.exe`.
+- HFS không tự sống sau revert: chạy trigger `HFSGO` (task một lần, chờ 1 phút) hoặc mở `C:\hfs\hfs.exe` trong
+  console rồi bật Server.
 
 ## 9. Bằng chứng (cửa sổ 12:20–12:55Z, 2026-12-27)
 
