@@ -46,7 +46,7 @@ Hydra 9.7 không dùng được với OpenSSH 4.7p1 của Metasploitable (lỗi 
 | PCAP | 2.395 gói, chỉ thấy banner `SSH-2.0-OpenSSH_4.7p1`, **0** chuỗi mật khẩu | đã kiểm chứng |
 | SOC UI | Alerts + Hunt `rule.name:*SSH*` → 18 alert | đã kiểm chứng |
 
-Ảnh: `evidence/s2-01..05`. Tài liệu Word: `doc-4.3.md`.
+Ảnh: `evidence/s2-01..05`. Tài liệu Word: `doc-4.4.md`.
 
 ## Truy vấn dùng lại
 

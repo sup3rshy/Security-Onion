@@ -6,6 +6,11 @@
 *.iso
 *.mp4
 
+# Không commit binary chạy trong lab (bun/deno/hfs/havoc shellcode…) — chỉ giữ script/text
+*.exe
+*.bin
+*.dll
+
 # Bỏ qua node_modules và venv
 node_modules/
 venv/

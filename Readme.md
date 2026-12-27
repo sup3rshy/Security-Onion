@@ -42,7 +42,7 @@ Security Onion giải quyết bằng cách kết hợp network telemetry, endpoi
 ## Technology stack 
 ![alt text](assets/technology_stack.png)
 
-Các thành phần được dùng trong sáu scenario đã thực hiện (chi tiết theo từng kịch bản ở mục [Scenarios -usecase](#scenarios--usecase)):
+Các thành phần được dùng trong bảy scenario đã thực hiện (chi tiết theo từng kịch bản ở mục [Scenarios -usecase](#scenarios--usecase)):
 
 | Technology                        | Vai trò               | Bạn sẽ chứng minh gì?                |
 | --------------------------------- | --------------------- | ------------------------------------ |
@@ -118,7 +118,7 @@ Các PNG được xuất kèm XML nhúng, nên có thể mở thẳng trong [dra
 
 *Host quét Metasploitable 2 qua `lab-net`. Traffic không đi xuyên qua Security Onion; `tc mirred` chỉ sao chép frame từ `vnet2` (tap của Metasploitable) sang `vnet1` (NIC sniff của VM `rocky9`). Analyst vào SOC qua NIC quản lý `vnet0` trên mạng `default`.*
 
-### Lab VMware cho Scenario 2–4 (out-of-band, không cần mirror)
+### Lab VMware cho Scenario 2–4 và 7 (out-of-band, không cần mirror)
 
 ![Kiến trúc lab VMware: hai dải mạng, sensor đọc trực tiếp VMnet2](assets/lab-vmware-s2-s4.png)
 
@@ -182,7 +182,7 @@ Mặt phẳng quản lý (management) tách khỏi đường dữ liệu: `sshho
 
 ## Scenarios -usecase 
 
-Sáu scenario đã thực hiện và xác minh: **1, 2, 3, 4** (out-of-band, lab VMware Workstation) và **5, 6** (inline với container, KVM/libvirt). Mỗi scenario có thư mục riêng trong `src/scenarios/`. S1/S5/S6 chạy trên hạ tầng KVM của nhóm; S2–S4 chạy trên lab VMware (Kali + Metasploitable + Windows 10) nên **không** dùng chung `lab-*.sh`.
+**Bảy** scenario đã thực hiện và xác minh: **1, 2, 3, 4** và **7** (out-of-band, lab VMware Workstation) cùng **5, 6** (inline với container, KVM/libvirt). Mỗi scenario có thư mục riêng trong `src/scenarios/`. S1/S5/S6 chạy trên hạ tầng KVM của nhóm; S2–S4 và S7 chạy trên lab VMware (Kali + Metasploitable + Windows 10; S7 dùng WSL2 thay Kali và HFS) nên **không** dùng chung `lab-*.sh`.
 
 ### Scenario 1 — Network Service Scanning (out-of-band)
 
@@ -250,17 +250,17 @@ ATT&CK: **T1595.002 — Active Scanning** và **T1190 — Exploit Public-Facing 
 ```
 Windows 10 (DESKTOP-A0IFTCS, 192.168.182.130)
   ├── Sysmon 64-bit ───► logs-windows.sysmon_operational ─┐
-  ├── Elastic Defend ──► logs-endpoint.events.* + alerts  ├─► Elasticsearch ◄─ SOC (Hunt, Alerts)
-  └── Elastic Agent 9.4.5 ──► Fleet Server 8220 ─────────┘
+  ├── Elastic Defend ──► logs-endpoint.events.* + alerts  ├─► Elasticsearch :9200 ◄─ SOC (Hunt, Alerts)
+  └── Elastic Agent 9.4.5 ──► output :9200; check-in Fleet :8220 (control plane)
 ```
 
 Mục tiêu: bổ sung lớp telemetry mà cảm biến mạng không có — tiến trình nào chạy, command line gì, ai chạy, và hành vi có bị EDR bắt hay không.
 
-Kết quả đã xác minh (29/11/2026): agent `online` với policy `endpoints-initial` (6 kênh winlog, có `sysmon_operational`); trong 90 phút có **1.004** sự kiện Sysmon `event.code:1` và **1.590** process event của Defend. Lệnh marker ghi được command line + parent + SHA256 (`9785001b0dcf…c217c7a3`); Hunt `event.code:1 AND process.command_line:*SO-LAB-POWERSHELL*` trả về đúng 1 kết quả. Elastic Defend tự bắn alert *Malicious Behavior Prevention: Suspicious Security Product Enumeration* khi tiến trình duyệt sản phẩm bảo mật — không cần viết rule. Chưa xác minh: Case trong SOC.
+Kết quả đã xác minh (đo 01/12/2026, 06:41Z): agent `online` với policy `endpoints-initial` (6 kênh winlog, có `sysmon_operational`); trong 24 giờ có **818** sự kiện Sysmon `event.code:1` và **812** process event của Defend; **8 alert** EDR / 7 ngày (toàn bộ *Suspicious Security Product Enumeration*, `event.action: rule_detection`). Lệnh marker: 3 bản ghi, SHA256 `9785001b0dcf…c217c7a3`; Hunt `event.code:1 AND process.command_line:*SO-LAB-POWERSHELL*` → 1 kết quả. NIC VMnet2 của endpoint không nhận DHCP → cảm biến chỉ thấy **434 khung L2** (DHCP/ARP/ICMPv6), **0** phiên ứng dụng, **0** IPv4 trên VMnet2. Chưa xác minh: Case trong SOC.
 
 Lưu ý khi điều tra: lệnh gõ trong cửa sổ PowerShell đang mở **không** sinh Sysmon Event ID 1 (không có tiến trình mới); nội dung lệnh nằm ở kênh PowerShell `event.code:4104`, còn phán quyết của EDR nằm ở `logs-endpoint.alerts`.
 
-ATT&CK: **T1059.001 (PowerShell)**, T1140, T1027, T1082. Chi tiết, script chuẩn bị endpoint và bằng chứng: [src/scenarios/s4/readme.md](src/scenarios/s4/readme.md), bản nháp Word [doc-4.6.md](src/scenarios/s4/doc-4.6.md).
+ATT&CK: **T1059.001 (PowerShell)** và **T1518.001 (Security Software Discovery)**; T1140/T1027 mới ở mức mô phỏng (payload Base64), chưa xác nhận qua kênh 4104. Chi tiết, script chuẩn bị endpoint và bằng chứng: [src/scenarios/s4/readme.md](src/scenarios/s4/readme.md), bản nháp Word [doc-4.6.md](src/scenarios/s4/doc-4.6.md).
 
 ### Scenario 5 — Network Visibility (inline, containers)
 
@@ -322,6 +322,14 @@ Giới hạn: container dùng chung kernel với host nên chỉ dùng System in
 
 Đã dựng và xác minh trên Security Onion 3.4.0 (lần chạy mới nhất 23/11/2026; thí nghiệm dừng agent thì mất `system.auth` ở lần 18/11/2026): network view (`zeek.conn`, `zeek.ssh` không có user), host view (`system.auth`: `user.name`, `source.ip`, `ssh_login`, `success`, `publickey`), PCAP mã hóa (`grep` chuỗi bí mật = 0) và đối chứng HTTP (chuỗi đọc được trên dây). ATT&CK minh họa: **T1078 — Valid Accounts**. Chi tiết, bằng chứng, cách tái hiện và slide: [`src/scenarios/s6/`](src/scenarios/s6/readme.md); bản gọn để thuyết trình: [`src/scenarios/s6/simple.md`](src/scenarios/s6/simple.md).
 
+### Scenario 7 — Web exploitation HFS → BYOSI (Bun) → C2 Havoc (VMware)
+
+Mục tiêu: một chuỗi xâm nhập hoàn chỉnh **từ dữ liệu mạng** — khai thác web (HFS 2.3m, CVE-2024-23692), nạp payload bằng runtime có chữ ký (Bun — BYOSI), mở C2 Havoc mã hoá — rồi hunt từ SOC. Kẻ tấn công là **WSL2 trên máy host** (không phải Kali); trên VMnet2 lưu lượng xuất hiện với source `192.168.100.1` (host adapter + portproxy 443/8080), nạn nhân `192.168.100.130`.
+
+Kết quả (cửa sổ 12:20–12:55 UTC, 27/12/2026): Suricata **193 alert** — 22 `ET WEB_SPECIFIC_APPS Rejetto HFS Template Injection (CVE-2024-23692)`, 3 `ET ATTACK_RESPONSE Havoc/Sliver Framework TLS Certificate Observed`; Zeek 74 `zeek.http`, 74 `zeek.file`, 54 kết nối .130→.100.1 (52×8080, 2×443), 3 `zeek.ssl`; Sysmon 138 process create; Elastic Defend 7 alert/5 rule; Havoc nhận **3 session** `bun.exe`. C2: `192.168.100.130:53370 → 192.168.100.1:443 ESTABLISHED`. Deno (lần thử trước) chạy 7 lần lúc 11:28Z → 7 alert `Suspicious JavaScript Execution via Deno` → đổi sang Bun. Discovery/exfil chưa chạy.
+
+ATT&CK: **T1190**, **T1059.007 (JavaScript/Bun)**, **T1105**, **T1071.001**, **T1573**. Chi tiết + bằng chứng: [src/scenarios/s7/readme.md](src/scenarios/s7/readme.md), bản nháp Word [doc-4.7.md](src/scenarios/s7/doc-4.7.md); số liệu [evidence/s7-findings.md](src/scenarios/s7/evidence/s7-findings.md); quá trình né rule Elastic [evidence/s7-elastic-evasion.md](src/scenarios/s7/evidence/s7-elastic-evasion.md).
+
 ### Threat Hunting workflow
 Official Security Onion mô tả Hunt là interface được thiết kế riêng cho threat hunting, với query mặc định tập trung hơn vào các hoạt động cần điều tra.
 
@@ -361,6 +369,10 @@ Conclusion
 | Scenario | Attack Technique | MITRE ATT&CK ID | Security Onion Data Source | Primary Detection / Artifact |
 | :--- | :--- | :--- | :--- | :--- |
 | **1. Reconnaissance** | Network Service Scanning | `T1046` | Zeek (`conn.log`) | 1.000 sự kiện `zeek.conn` từ một nguồn tới 1.000 cổng; cổng đóng `REJ` |
+| **2. SSH Authentication Attack** | Brute Force / Valid Accounts | `T1110`, `T1078` | Zeek (`conn`, `ssh`), Suricata, PCAP | 18 alert SSH; PCAP 2.395 gói chỉ có banner, 0 chuỗi mật khẩu |
+| **3. Web Attack Detection** | Active Scanning / Exploit Public-Facing | `T1595.002`, `T1190` | Suricata ET rules | 20 alert: Log4j (sid 2034647, high), `/etc/passwd` (sid 2049400, medium) |
+| **4. Endpoint Windows** | Command & Scripting / Security Software Discovery | `T1059.001`, `T1518.001` | Sysmon (`event.code:1`), Elastic Defend | 818 Sysmon/24h, 812 Defend/24h, 8 alert; VMnet2: 0 phiên, 434 khung L2 |
+| **7. Web Exploitation → BYOSI → C2** | Exploit Public-Facing / JavaScript / Ingress / C2 / Encrypted Channel | `T1190`, `T1059.007`, `T1105`, `T1071.001`, `T1573` | Suricata ET (CVE-2024-23692, Havoc TLS), Zeek (`http`, `file`, `conn`, `ssl`), PCAP | 22 alert CVE, 3 Havoc TLS, 22 request exploit, 3 session C2; EDR 7 alert (không né được memory signature) |
 | **5. Network Visibility** | Baseline telemetry (không phải kỹ thuật tấn công) | `N/A` | Zeek (`conn`, `dns`, `http`), Suricata, PCAP qua đường inline | Zeek event giữa mọi cặp container + PCAP; traffic cùng cổng không xuất hiện |
 | **6. Host Visibility** | Valid Accounts (minh họa) | `T1078` | Elastic Agent (`system.auth`) + Zeek (`conn`, `ssh`) + PCAP | Host: `user.name`, `source.ip:port`, `publickey`, `success`. Mạng: chỉ kết nối và banner, không user, không nội dung |
 
@@ -375,8 +387,9 @@ Conclusion
 | 4. Endpoint Windows (Sysmon + EDR) | [`src/scenarios/s4/readme.md`](src/scenarios/s4/readme.md), [`doc-4.6.md`](src/scenarios/s4/doc-4.6.md) | `fix-s4.ps1`, `markers.ps1`, `s4-queries.sh`, `sysmonconfig.xml`, `evidence/` | VMware (VMnet8) |
 | 5. Network Visibility | [`src/scenarios/s5/readme.md`](src/scenarios/s5/readme.md) | `lab-host.sh`, `lab-so.sh`, `generate-traffic.sh`, `local.rules`, `video/` | KVM (inline, container) |
 | 6. Host Visibility | [`src/scenarios/s6/readme.md`](src/scenarios/s6/readme.md), [`simple.md`](src/scenarios/s6/simple.md) | `lab-host.sh`, `lab-agent.sh`, `simulate-session.sh`, `evidence/` | KVM (inline + agent) |
+| 7. Web Exploitation → BYOSI → C2 | [`src/scenarios/s7/readme.md`](src/scenarios/s7/readme.md), [`doc-4.7.md`](src/scenarios/s7/doc-4.7.md) | `scripts/`, `evidence/` | VMware (VMnet2 + WSL2) |
 
-Scenario 1 và 5–6 chạy trên **KVM/libvirt** (S1 out-of-band với `tc mirred`, S5–S6 inline bằng container). Scenario 2–4 chạy trên **lab VMware Workstation** (Kali + Metasploitable + Windows 10, dải `192.168.100.0/24` và `192.168.182.0/24`) nên **không** dùng chung `lab-*.sh`. Số mục Word: 4.1 (S1), 4.2 (S5), 4.3 (S6), 4.4 (S2), 4.5 (S3), 4.6 (S4) — đánh lại nếu báo cáo xếp theo thứ tự 1→6.
+Scenario 1 và 5–6 chạy trên **KVM/libvirt** (S1 out-of-band với `tc mirred`, S5–S6 inline bằng container). Scenario 2–4 và 7 chạy trên **lab VMware Workstation** (Kali + Metasploitable + Windows 10, dải `192.168.100.0/24` và `192.168.182.0/24`; S7 dùng WSL2 thay Kali + HFS) nên **không** dùng chung `lab-*.sh`. Số mục Word: 4.1 (S1), 4.2 (S5), 4.3 (S6), 4.4 (S2), 4.5 (S3), 4.6 (S4), 4.7 (S7) — đánh lại nếu báo cáo xếp theo thứ tự 1→7.
 
 ## Hiện thực
 

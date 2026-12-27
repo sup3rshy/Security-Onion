@@ -1,0 +1,317 @@
+{
+ "status": "ok",
+ "measured_at": "2026-12-01T06:41:00Z",
+ "sensor": {
+  "host": "shyonion",
+  "version": "3.3.0",
+  "management_ip": "192.168.182.10"
+ },
+ "endpoint": {
+  "host": "desktop-a0iftcs",
+  "ip": "192.168.182.130",
+  "os": "Windows 10"
+ },
+ "architecture_note": "NIC bat goi cua sensor (ens224) o VMnet2; output (:9200) va check-in (:8220) cua agent di VMnet8 nen khong qua cam bien. NIC VMnet2 cua endpoint khong co lease DHCP, chi phat DHCP/ARP/IPv6 link-local.",
+ "network": {
+  "queries": [
+   {
+    "id": "N0",
+    "index": ".ds-logs-zeek-so-*",
+    "window": "24h",
+    "filter": "event.dataset=zeek.conn, agg source.ip",
+    "total": 96,
+    "top_sources": [
+     {
+      "ip": "192.168.100.188",
+      "n": 22
+     },
+     {
+      "ip": "192.168.100.50",
+      "n": 4
+     }
+    ],
+    "endpoint_192.168.182.130": 0,
+    "run_status": "ok",
+    "note": "Chay lai vai phut sau: 97 tong / 23 Metasploitable do cua so 24h truot."
+   },
+   {
+    "id": "N1",
+    "window": "24h",
+    "filter": "source.ip or destination.ip = 192.168.182.130",
+    "total": 0,
+    "run_status": "ok"
+   },
+   {
+    "id": "N2",
+    "window": "24h",
+    "filter": "event.dataset=zeek.conn AND source.ip=192.168.182.130",
+    "total": 0,
+    "run_status": "ok"
+   },
+   {
+    "id": "N3",
+    "file": "/nsm/suripcap/1/so-pcap.1796098345",
+    "filter": "host 192.168.182.130",
+    "packets": 0,
+    "run_status": "ok"
+   },
+   {
+    "id": "N4",
+    "file": "/nsm/suripcap/1/so-pcap.1796098345",
+    "filter": "ether host 00:0c:29:22:c0:4d",
+    "packets": 434,
+    "run_status": "ok",
+    "content": [
+     "DHCP DISCOVER 0.0.0.0:68 > 255.255.255.255:67",
+     "ARP who-has 169.254.115.81 (APIPA)",
+     "ICMPv6 link-local fe80::cee6:b11:245c:d54c",
+     "mDNS 224.0.0.251",
+     "IGMP 224.0.0.22"
+    ],
+    "ipv4_192_168_182_130_packets": 0,
+    "meaning": "Cam bien thay ton tai lop 2 nhung khong co phien ung dung nao."
+   }
+  ],
+  "conclusion": "Chi khung khoi tao dia chi (434 khung L2), 0 phien ung dung, 0 ban ghi Zeek cho endpoint.",
+  "control_query": {
+   "id": "N0",
+   "index": ".ds-logs-zeek-so-*",
+   "window": "24h",
+   "filter": "event.dataset=zeek.conn, agg by source.ip",
+   "total": 96,
+   "top_sources": [
+    {
+     "ip": "fe80::cee6:b11:245c:d54c",
+     "n": 32
+    },
+    {
+     "ip": "192.168.100.188",
+     "n": 22
+    },
+    {
+     "ip": "169.254.115.81",
+     "n": 21
+    },
+    {
+     "ip": "0.0.0.0",
+     "n": 10
+    },
+    {
+     "ip": "::",
+     "n": 4
+    },
+    {
+     "ip": "192.168.100.50",
+     "n": 4
+    },
+    {
+     "ip": "fe80::20c:29ff:fe8b:d62e",
+     "n": 2
+    },
+    {
+     "ip": "127.0.0.1",
+     "n": 1
+    }
+   ],
+   "target_endpoint_192.168.182.130": 0,
+   "run_status": "ok",
+   "purpose": "Chung minh so 0 khong phai loi truy van: cung index, cung cua so, cac may VMnet2 van co ban ghi.",
+   "buckets_note": "Tong 96 gom: Metasploitable 192.168.100.188 = 22, Kali 192.168.100.50 = 4, con lai 70 la bucket IPv6 link-local / APIPA / 0.0.0.0 cua chinh cac may VMnet2."
+  }
+ },
+ "agent": {
+  "queries": [
+   {
+    "id": "A1",
+    "index": ".ds-logs-windows.sysmon_operational-*",
+    "window": "24h",
+    "filter": "event.code=1 AND host.name=desktop-a0iftcs",
+    "total": 818,
+    "run_status": "ok"
+   },
+   {
+    "id": "A2",
+    "index": ".ds-logs-endpoint.events.process-*",
+    "window": "24h",
+    "filter": "host.name=desktop-a0iftcs",
+    "total": 812,
+    "run_status": "ok"
+   },
+   {
+    "id": "A3",
+    "index": ".ds-logs-endpoint.alerts-*",
+    "window": "7d",
+    "total": 8,
+    "run_status": "ok",
+    "latest": [
+     {
+      "ts": "2026-11-29T11:58:40.9817219Z",
+      "rule": "Suspicious Security Product Enumeration",
+      "action": "rule_detection",
+      "process": "powershell.exe",
+      "user": "windows"
+     },
+     {
+      "ts": "2026-11-29T11:49:28.7005081Z",
+      "rule": "Suspicious Security Product Enumeration",
+      "action": "rule_detection",
+      "process": "powershell.exe",
+      "user": "windows"
+     },
+     {
+      "ts": "2026-11-29T11:48:17.2938697Z",
+      "rule": "Suspicious Security Product Enumeration",
+      "action": "rule_detection",
+      "process": "powershell.exe",
+      "user": "windows"
+     }
+    ]
+   },
+   {
+    "id": "A4",
+    "index": ".ds-logs-windows.sysmon_operational-*",
+    "window": "7d",
+    "filter": "process.command_line:*SO-LAB* AND host.name=desktop-a0iftcs",
+    "total": 3,
+    "run_status": "ok",
+    "latest": {
+     "ts": "2026-11-29T11:54:25.703Z",
+     "host": "desktop-a0iftcs",
+     "user": "windows",
+     "process": "powershell.exe",
+     "parent": "cmd.exe",
+     "command_line": "powershell.exe -NoProfile -Command \"Write-Output 'SO-LAB-POWERSHELL-MARKER-2026'\"",
+     "sha256": "9785001b0dcf755eddb8af294a373c0b87b2498660f724e76c4d53f9c217c7a3"
+    }
+   }
+  ],
+  "alerts_rule_agg": {
+   "window": "7d",
+   "total": 8,
+   "rules": [
+    {
+     "rule": "Suspicious Security Product Enumeration",
+     "n": 8
+    }
+   ],
+   "event_action": "rule_detection",
+   "process": "powershell.exe"
+  },
+  "fleet": {
+   "id": "F1",
+   "host": "desktop-a0iftcs",
+   "last_checkin": "2026-12-01T06:46:29Z",
+   "status": "online",
+   "policy_id": "endpoints-initial",
+   "query": ".fleet-agents/_search"
+  },
+  "marker_records": [
+   {
+    "ts": "2026-11-29T08:30:39.666Z",
+    "host": "desktop-a0iftcs",
+    "user": "windows",
+    "parent": "powershell.exe",
+    "command_line": "\"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoProfile -Command \"Write-Output 'SO-LAB-POWERSHELL-MARKER-2026'\"",
+    "sha256": "9785001b0dcf755eddb8af294a373c0b87b2498660f724e76c4d53f9c217c7a3"
+   },
+   {
+    "ts": "2026-11-29T11:44:42.277Z",
+    "host": "desktop-a0iftcs",
+    "user": "windows",
+    "parent": "cmd.exe",
+    "command_line": "powershell.exe  -NoProfile -Command \"Write-Output 'SO-LAB-POWERSHELL-MARKER-2026'\"",
+    "sha256": "9785001b0dcf755eddb8af294a373c0b87b2498660f724e76c4d53f9c217c7a3"
+   },
+   {
+    "ts": "2026-11-29T11:54:25.703Z",
+    "host": "desktop-a0iftcs",
+    "user": "windows",
+    "parent": "cmd.exe",
+    "command_line": "powershell.exe  -NoProfile -Command \"Write-Output 'SO-LAB-POWERSHELL-MARKER-2026'\"",
+    "sha256": "9785001b0dcf755eddb8af294a373c0b87b2498660f724e76c4d53f9c217c7a3"
+   }
+  ]
+ },
+ "comparison": [
+  {
+   "question": "Có hoạt động không?",
+   "network": "Thấy khung khởi tạo địa chỉ (434 khung L2: DHCP/ARP/ICMPv6); 0 phiên ứng dụng, 0 bản ghi Zeek, 0 gói IPv4",
+   "agent": "Có — 818 sự kiện Process Create, 812 process event (24 giờ)"
+  },
+  {
+   "question": "Ai chạy?",
+   "network": "không có trường người dùng",
+   "agent": "user.name: windows"
+  },
+  {
+   "question": "Chạy lệnh gì?",
+   "network": "không có — tối đa chỉ thấy IP, cổng, thời lượng nếu có traffic",
+   "agent": "command line đầy đủ: powershell.exe -NoProfile -Command Write-Output SO-LAB-POWERSHELL-MARKER-2026"
+  },
+  {
+   "question": "Tiến trình cha?",
+   "network": "không có",
+   "agent": "cmd.exe (bản 08:30:39.666Z: powershell.exe)"
+  },
+  {
+   "question": "Mã định danh tệp?",
+   "network": "không có",
+   "agent": "SHA256 9785001b…c217c7a3 — cả 3 bản ghi marker"
+  },
+  {
+   "question": "Có đáng ngờ không?",
+   "network": "không có alert vì không có phiên; khi có traffic, Suricata đánh giá theo chữ ký, không theo hành vi tiến trình",
+   "agent": "8 alert EDR / 7 ngày, toàn bộ cùng rule Suspicious Security Product Enumeration, event.action: rule_detection"
+  },
+  {
+   "question": "Tắt agent thì mất gì?",
+   "network": "không mất gì (vốn không thấy endpoint này)",
+   "agent": "mất host view tại SOC; Sysmon vẫn ghi trên máy nhưng không ai đọc được"
+  }
+ ],
+ "features": [
+  {
+   "feature": "Ghi tiến trình + command line",
+   "tech": "Sysmon — event.code:1",
+   "layer": "host",
+   "result": "818 sự kiện Process Create / 24 giờ",
+   "evidence": "A1"
+  },
+  {
+   "feature": "Ghi tiến trình song song bằng cảm biến EDR (độc lập với Sysmon)",
+   "tech": "Elastic Defend — endpoint.events.process",
+   "layer": "host",
+   "result": "812 process event / 24 giờ",
+   "evidence": "A2"
+  },
+  {
+   "feature": "Phát hiện hành vi",
+   "tech": "Elastic Defend (EDR)",
+   "layer": "host",
+   "result": "8 alert / 7 ngày, toàn bộ cùng rule",
+   "evidence": "A3"
+  },
+  {
+   "feature": "Chuyển dữ liệu về SOC",
+   "tech": "Elastic Agent → Elasticsearch :9200 (Fleet :8220 lo enroll/policy)",
+   "layer": "hạ tầng",
+   "result": "check-in 2026-12-01T06:46:29Z, online, policy endpoints-initial",
+   "evidence": "F1"
+  },
+  {
+   "feature": "Truy vấn, điều tra",
+   "tech": "Kibana (Security → Hunt) trên Elasticsearch",
+   "layer": "hạ tầng",
+   "result": "3 bản ghi marker / 7 ngày",
+   "evidence": "A4"
+  },
+  {
+   "feature": "Quan sát traffic của endpoint",
+   "tech": "Zeek · Suricata · PCAP trên VMnet2",
+   "layer": "network",
+   "result": "0 phiên, 0 bản ghi Zeek, 0 gói IPv4 (434 khung L2)",
+   "evidence": "N0–N4"
+  }
+ ],
+ "conclusion": "Lop mang chi thay ton tai lop 2 (DHCP/ARP/IPv6 link-local), khong co phien ung dung nao; lop agent thay ai chay, lenh gi, cha gi, hash nao, hanh vi co bi chan khong. Lan chay Base64/EncodedCommand chua co ban ghi (kenh 4104 chua bat)."
+}
