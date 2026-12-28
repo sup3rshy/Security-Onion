@@ -18,6 +18,10 @@ Chứng minh Security Onion phát hiện và điều tra được một chuỗi 
 > [evolution-msf-to-byosi.md](evolution-msf-to-byosi.md) để thấy vì sao từng vòng bị bỏ: 147 alert Critical
 > (13:57 +07), 7 alert Deno, 7 alert/5 rule trong cửa sổ, 265 alert endpoint cả ngày.
 
+> **Góc nhìn attacker (first-person):** cùng kịch bản này, kể lại từ phía người thao tác — quyết định, sai lầm
+> và chỗ sửa (trinh sát → foothold → thử C2 → né rule) — ở [attacker-pov.md](attacker-pov.md). Lab tự dựng;
+> bài viết ghi rõ chỗ tôi vẫn bị EDR bắt và không tuyên bố vượt qua EDR.
+
 ## 2. Mô hình
 
 | Máy | Dải | IP | Vai trò |
@@ -142,6 +146,27 @@ Defender Real-Time Protection vẫn bật (Tamper Protection = True). Đã thêm
   fallback `C:\Users\windows\bun.exe`.
 - HFS không tự sống sau revert: chạy trigger `HFSGO` (task một lần, chờ 1 phút) hoặc mở `C:\hfs\hfs.exe` trong
   console rồi bật Server.
+
+### Chạy ẩn console — đã thử, không ổn định, quay lại bản cmd
+
+Bản `cmd` (`stage.bat` + `run_bun.bat`) là bản ổn định và đang dùng:
+
+    python3 hfs_cve2024_23692.py http://192.168.100.130 "C:\Users\windows\stage.bat"
+
+Đã thử thêm chuỗi VBS (`stage.vbs` → `run_bun_hidden.vbs` → `wscript`, PoC `--raw`) để ẩn cửa sổ console, nhưng
+WScript báo lỗi (file VBS bị mất sau revert / lỗi cú pháp khi chạy) → **bỏ, giữ bản cmd**. File VBS để ở
+`s7stage/hidden_try/`, không dùng trong luồng chính.
+
+Ghi chú: `{.break.}` vẫn có trong template → 1 request = 1 `cmd.exe`. Nếu thấy lặp thì do gửi nhiều request, hoặc do
+dùng `--show` (cố ý không có break, chạy 4 lần — chỉ dùng cho `whoami`).
+
+### Vì sao `Windows.Trojan.Generic` (memory_signature) bắn
+
+Rule YARA id `9997489c-4e22-4df1-90cb-dd098ca26505`, `scan_context = "file, memory"`, 12 chuỗi 4 byte là hằng số
+hash của các API ntdll (`LdrLoadDll`, `NtAllocateVirtualMemory`, `NtCreateThreadEx`, `NtProtectVirtualMemory`, …),
+điều kiện **4 of them**. Demon shellcode chứa ≥4 hằng số đó → memory scan thấy → bắn. Đây là signature bộ nhớ,
+không phải rule hành vi; event.type `["info","start","allowed"]` (detect, không chặn). Muốn né phải làm <4 hằng số
+xuất hiện (sửa/rebuild Demon), dùng payload khác, hoặc sleep obfuscation — ẩn console không ảnh hưởng.
 
 ## 9. Bằng chứng (cửa sổ 12:20–12:55Z, 2026-12-27)
 
