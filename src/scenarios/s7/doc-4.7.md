@@ -176,11 +176,25 @@ diễn biến từng phút ghi ở `evidence/s7-elastic-evasion.md`.
 #### 4.7.4.4. Giới hạn
 
 - Attacker là WSL2 sau NAT nên source IP trên VMnet2 là `192.168.100.1` (host) — không phải IP "attacker"; ba session Havoc hiển thị External `172.22.64.1` (NAT của WSL).
-- Kịch bản dừng ở session C2; discovery/exfil chưa chạy.
+- Discovery đã chạy ngày 02/01/2027 (screenshot, whoami, bofbelt, download 1 file — mục 4.7.4.5); exfil dữ liệu lớn chưa chạy.
 - Lần chạy thử `--ps` (powershell -enc) tạo alert `Suspicious PowerShell Execution` — đã bỏ, mặc định dùng `cmd /c`.
 - Số liệu mạng ở 4.7.4 là bản chạy portproxy 27/12. Bản 02/01/2027 dùng Cloudflare tunnel: traffic tải file + C2 đi qua VMnet8 nên cảm biến **không thấy**, chỉ còn request khai thác HFS (attacker gọi `192.168.100.130` qua VMnet2); muốn SO thấy lại phải dùng portproxy hoặc cho victim ra Internet qua VMnet2.
 - Trên host có lúc mất listener portproxy (iphlpsvc) → nạn nhân không tải được file (PoC "không ổn định"); đã thêm retry cho curl và guard cho `stage.bat`.
 - Số alert Suricata/Zeek trong cửa sổ gồm cả các lần thử/sửa PoC (12:29–12:34); không phải một lần chạy sạch.
+
+#### 4.7.4.5. Kiểm tra session C2 (02/01/2027)
+
+Sau khi session về (Havoc client: Agent `34F90928` authenticated as `DESKTOP-A0IFTCS\windows`, Internal
+`192.168.182.130`, Process `bun.exe` PID 7116, lúc 10:54:00), các lệnh kiểm tra session đã chạy — không spawn
+shell:
+
+| Thời điểm | Lệnh (Havoc) | Kết quả |
+|---|---|---|
+| 10:59:22 | `screenshot` | Thành công; `download C:\Users\windows\bun_loader.js` 1,82 kB |
+| 11:13:20 | `whoami` (chạy dạng BOF, không tạo `cmd.exe`) | User `DESKTOP-A0IFTCS\windows`, SID …-1001; nhóm Administrators; **High Mandatory Level**; `SeImpersonatePrivilege` Enable |
+| 11:14:14 | `bofbelt` | Windows 10 Education build 19045 x64; IP 192.168.100.130; `IsLocalAdmin: Yes`; Integrity High; AV/EDR thấy **Windows Defender + Elastic Security**; UAC bật; cửa sổ mở có HFS 2.3m |
+
+Điểm đáng nói: BOF chạy trong tiến trình `bun.exe` nên **không có command line mới trong Sysmon** (không tạo tiến trình con) — đây là giới hạn của Sysmon nếu chỉ trông vào process-create; muốn thấy phải có EDR.
 
 ## Ghi chú cho người duyệt (không đưa vào báo cáo)
 

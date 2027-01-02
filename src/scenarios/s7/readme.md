@@ -48,7 +48,7 @@ portproxy, dùng cho bản chạy 02/01/2027 (xem §7).
 | 2 | HFS chạy `cmd /c curl … stage.bat`; tải bun.exe, bun_loader.js, run_bun.bat | `zeek.http` (URI có `cmd=`), `zeek.file` (size/md5), Suricata (SimpleHTTP banner, curl UA, PE download) |
 | 3 | `bun.exe run bun_loader.js` → fetch demon.x64.bin → FFI shellcode → callback | `zeek.http`/`zeek.file` (demon 101.375 B), Sysmon `bun.exe` |
 | 4 | Demon kết nối C2 TLS tới 192.168.100.1:443 | Suricata: 3 alert Havoc TLS cert; `zeek.conn` (443), `zeek.ssl` 3; Havoc 3 session |
-| 5 | Discovery / exfil | **chưa chạy** |
+| 5 | Discovery qua C2 (02/01/2027): screenshot, whoami (BOF), bofbelt, download bun_loader.js 1,82 kB | Havoc session check — xem `doc-4.7.md` §4.7.4.5; exfil dữ liệu lớn **chưa chạy** |
 | 6 | Hunt từ dashboard | các query ở mục 5 |
 
 ## 4. Tính năng → công nghệ
