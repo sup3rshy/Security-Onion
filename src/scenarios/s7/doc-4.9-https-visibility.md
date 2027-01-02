@@ -6,7 +6,7 @@ Bổ sung chương 4, **sau mục 4.8** (báo cáo hiện có 4.1–4.8: 4.7 "Ph
 Ảnh dùng: `evidence/s7-03-poc.png` … `evidence/s7-06-whoami.png` (Hình 4.9-1…4, lần chạy 1) và
 `evidence/s7-08-so-alerts-tls.png`, `evidence/s7-09-hunt-sysmon-cmd.png`, `evidence/s7-10-hunt-sysmon-curl.png`,
 `evidence/s7-11-hunt-sysmon-bun.png` (Hình 4.9-5…8, lần chạy 2). Số liệu chi tiết: `src/scenarios/s7/readme.md`,
-`evidence/s7-findings.md`.
+`evidence/s7-findings.md`, `evidence/s7-elastic-evasion.md`.
 
 ---
 
@@ -22,6 +22,7 @@ xâm nhập thật: khai thác web server **HFS 2.3m** trên Windows 10 (CVE-202
 - Nạn nhân: **Windows 10** (DESKTOP-A0IFTCS) chạy HFS 2.3m cổng 80, Sysmon + Elastic Agent.
 - Kẻ tấn công: **Ubuntu 24.04 WSL2** trên chính máy host (không dùng Kali); staging qua Cloudflare Quick Tunnel, C2 Havoc HTTPS trực tiếp trên VMnet2.
 - Câu hỏi điều tra: khi staging và C2 đều dùng HTTPS thì **Suricata/Zeek/PCAP** còn bắt được gì (DNS? TLS metadata? nội dung?), và **Sysmon/Elastic Agent** thấy gì (command line, tiến trình, hash)?
+- Câu hỏi evasion: dữ liệu 27/12/2026 — khi Elastic Defend còn license — cho thấy BYOSI có né được EDR không?
 
 Kỹ thuật ATT&CK: **T1190** Exploit Public-Facing Application; **T1059.007** JavaScript (Bun); **T1105** Ingress Tool
 Transfer; **T1071.001** Web Protocols; **T1573** Encrypted Channel.
@@ -91,17 +92,19 @@ Cloudflare và SNI `trycloudflare`, không thấy chứng chỉ Havoc.
 
 **Lần chạy 1.** Havoc client: Agent **34F90928** authenticated as `DESKTOP-A0IFTCS\windows`, Internal `192.168.182.130`,
 External `172.22.64.1`, Process `bun.exe\7116`. Các hành động (giờ VN): `screenshot` 10:59:22; `download
-C:\Users\windows\bun_loader.js` (1,82 kB); `whoami` (BOF, không tạo cmd.exe) 11:13:20; `bofbelt` 11:14:14 (Win10 Education
-19045, IsLocalAdmin, High Mandatory Level, AV/EDR: Windows Defender + Elastic Security, UAC bật). ExternalIP `172.22.64.1`
-cho thấy C2 lần này đến từ gateway WSL/host (VMnet8), không qua ens224.
+C:\Users\windows\bun_loader.js` (1,82 kB); `whoami` (BOF, không tạo cmd.exe) 11:13:20; `bofbelt help` 11:14:14; `bofbelt`
+(BOF) 11:17:22 (Windows 10 Education 19045, user windows thuộc BUILTIN\Administrators, High Mandatory Level, AV/EDR: Windows
+Defender + Elastic Security, UAC bật). ExternalIP `172.22.64.1` cho thấy C2 lần này đến từ gateway WSL/host (VMnet8),
+không qua ens224.
 
 **Lần chạy 2.** Agent **37FAD510** xuất hiện trong teamserver: `bun.exe` PID **8828**, ExternalIP **192.168.100.130**,
-Internal `192.168.182.130`, elevated. Đăng ký 07:02:49Z; `whoami` (BOF) 07:02:57Z. ExternalIP `192.168.100.130` cho thấy C2
-đến trực tiếp từ NIC VMnet2 (không NAT), khớp với thời điểm alert Havoc TLS xuất hiện (07:02:50Z). Số liệu agent 37FAD510
-lấy từ teamserver log/DB; Hình 4.9-3, 4.9-4 minh hoạ session lần chạy 1.
-
-*Hình 4.9-3: Havoc client lần chạy 1 — agent 34F90928, bun.exe PID 7116, danh sách agent và ảnh chụp màn hình (evidence/s7-05-session-download.png).*
-*Hình 4.9-4: Havoc console lần chạy 1 — agent 34F90928, download bun_loader.js và whoami (evidence/s7-06-whoami.png).*
+Internal `192.168.182.130`, elevated. Đăng ký 07:02:49Z; `whoami` (BOF) 07:02:57Z xác nhận user windows thuộc
+`BUILTIN\Administrators`, High Mandatory Level; `bofbelt` (BOF) 07:03:02Z cho biết Windows 10 Education 19045, UAC bật
+(`EnableLUA=1`, `ConsentPromptBehaviorAdmin=5`), AV/EDR đăng ký Windows Defender + Elastic Security, hai NIC
+`192.168.182.130`/`192.168.100.130`. Sau đó: `screenshot` 07:03:59Z; download `C:\Users\windows\Desktop\desktop.ini`
+(282 B) 07:28:09Z. ExternalIP `192.168.100.130` cho thấy C2 đến trực tiếp từ NIC VMnet2 (không NAT), khớp với thời điểm
+alert Havoc TLS xuất hiện (07:02:50Z). Số liệu agent 37FAD510 lấy từ teamserver log/DB; Hình 4.9-3, 4.9-4 minh hoạ
+session lần chạy 1.
 
 #### 4.9.3.5. Truy vấn kiểm chứng (Hunt/ES)
 
@@ -119,6 +122,9 @@ lấy từ teamserver log/DB; Hình 4.9-3, 4.9-4 minh hoạ session lần chạy
 
 Trong lần chạy 2, truy vấn `zeek.ssl` trả về bản ghi TLS từ nạn nhân (lần 1 bằng 0); các alert TLS SNI và Havoc TLS
 nằm trong Hình 4.9-5.
+
+*Hình 4.9-3: Havoc client lần chạy 1 — agent 34F90928, bun.exe PID 7116, danh sách agent và ảnh chụp màn hình (evidence/s7-05-session-download.png).*
+*Hình 4.9-4: Havoc console lần chạy 1 — agent 34F90928, download bun_loader.js và whoami (evidence/s7-06-whoami.png).*
 
 ### 4.9.4. Kết quả và đánh giá
 
@@ -141,8 +147,8 @@ chứng chỉ Havoc.
 | Network — TLS staging | Thấy TLS tới Cloudflare, SNI `trycloudflare` | 18 alert `TryCloudFlare Domain in TLS SNI` + 18 alert `trycloudflare .com Domain in TLS SNI` (Hình 4.9-5) |
 | Network — TLS C2 | Thấy chứng chỉ TLS của Havoc/Sliver; **không thấy nội dung** | 3 alert `Havoc/Sliver Framework TLS Certificate Observed` (Hình 4.9-5); nguồn `172.22.72.179:443` → `192.168.100.130:63672` lúc 07:02:50Z; TLS vẫn mã hoá |
 | Agent — Sysmon | Thấy command line, PID/parent, hash, user, integrity của chuỗi HFS → cmd → curl → bun | 3 ảnh Hunt (Hình 4.9-6…8); chi tiết ở bảng telemetry bên dưới |
-| Agent — Elastic Defend/Agent | Không có alert Defend; endpoint events không phủ chuỗi | Elastic Defend 0 alert (license hết hạn 29/12/2026); `endpoint.events` ghi 1.261 event trong 06:45–07:15Z nhưng dừng ở 06:57:34Z, trước khi chuỗi bắt đầu 06:58:11Z; Elastic Agent vẫn gửi log (mới nhất 07:17:45Z) |
-| C2 session | Havoc tạo session mới trên `bun.exe` | Lần 2: Agent 37FAD510, `bun.exe` PID 8828, ExternalIP `192.168.100.130`, `whoami` BOF 07:02:57Z; lần 1: Agent 34F90928, `bun.exe` PID 7116 (Hình 4.9-3, 4.9-4) |
+| Agent — Elastic Defend/Agent | Lần 02/01 không có alert Defend; 27/12 (còn license) thấy 7 alert/5 rule — xem 4.9.5 | Elastic Defend 0 alert trong lần 02/01 (license hết hạn 29/12/2026); `endpoint.events` ghi 1.261 event trong 06:45–07:15Z nhưng dừng ở 06:57:34Z, trước khi chuỗi bắt đầu 06:58:11Z; Elastic Agent vẫn gửi log (mới nhất 07:17:45Z) |
+| C2 session | Havoc tạo session mới trên `bun.exe` | Lần 2: Agent 37FAD510, `bun.exe` PID 8828, ExternalIP `192.168.100.130`; `whoami` 07:02:57Z, `bofbelt` 07:03:02Z, `screenshot` 07:03:59Z, download `desktop.ini` (282 B) 07:28:09Z. Lần 1: Agent 34F90928, `bun.exe` PID 7116 (Hình 4.9-3, 4.9-4) |
 
 *Hình 4.9-5: SO Alerts (cửa sổ 1 giờ) — 106 alert / 7 nhóm, 40 Critical/High, có 3 alert Havoc/Sliver TLS Certificate và 18+18 alert TLS SNI trycloudflare (evidence/s7-08-so-alerts-tls.png).*
 
@@ -175,27 +181,58 @@ Havoc lộ.
 Agent cho biết **phần mà network không thấy**: command line đầy đủ (URL tunnel, `stage.bat`, `bun_loader.js`,
 `demon.x64.bin.xor`), tiến trình `cmd.exe` → `curl.exe` → `bun.exe`, PID/parent, SHA256, user, Integrity High. Trong lần
 chạy này, Elastic Defend **không có alert** và `endpoint.events` **không phủ chuỗi** (dừng ở 06:57:34Z, trước khi chuỗi bắt
-đầu 06:58:11Z); do license trial hết hạn, không thể đánh giá khả năng EDR khi còn hiệu lực — Sysmon là nguồn thực tế cho
-chuỗi. `whoami`/BOF chạy trong `bun.exe` không sinh command line/tiến trình mới — Sysmon mù ở đó, cần EDR/behavior.
+đầu 06:58:11Z); do license trial hết hạn — Sysmon là nguồn thực tế cho chuỗi; đánh giá EDR/evasion dùng dữ liệu 27/12/2026 khi license còn hiệu lực (4.9.5). `whoami`/`bofbelt` chạy BOF trong `bun.exe` không sinh command line/tiến trình mới — Sysmon mù ở đó, cần EDR/behavior.
 
 #### 4.9.4.3. Kết luận chung
 
 HTTPS không xoá dấu vết, chỉ chuyển dấu vết: network bắt DNS/khai thác plaintext và TLS metadata (SNI, chứng chỉ) khi
 traffic qua cảm biến; agent bắt command line, hash và tiến trình. Vì vậy không thể chỉ dựa vào một lớp. Giới hạn của lần
-chạy: nội dung HTTPS không được giải mã; Elastic Defend hết license; endpoint events có khoảng trống; DNS `.100.1` không
-phản hồi. Cần bảo đảm traffic đi qua sensor và giữ cả telemetry Sysmon lẫn EDR.
+chạy: nội dung HTTPS không được giải mã; Elastic Defend lần 02/01 hết license (đối chiếu 27/12 ở 4.9.5); endpoint events có
+khoảng trống; DNS `.100.1` không phản hồi. Cần bảo đảm traffic đi qua sensor và giữ cả telemetry Sysmon lẫn EDR.
 
-### 4.9.5. Giới hạn
+### 4.9.5. Evasion — đối chiếu EDR khi license còn hiệu lực (27/12/2026)
+
+Lần chạy 02/01 không có alert Elastic Defend vì license trial hết hạn 29/12/2026. Tuy nhiên, cùng chuỗi HFS → BYOSI (Bun) →
+Havoc đã chạy ngày 27/12/2026 (đường nội bộ 192.168.100.1) khi Elastic Defend 9.4.5 còn license; policy
+`elastic-defend-endpoints`, `windows.malware.mode = detect`, behavior + memory protection vẫn bật. Dữ liệu dưới đây dùng cho
+đánh giá evasion, không trộn với số liệu network/TLS của lần 02/01.
+
+Trong cửa sổ 12:20–12:55Z, Elastic Defend sinh 7 alert / 5 rule:
+
+| Rule | Thời điểm (UTC) | Loại / executable |
+|---|---|---|
+| Suspicious PowerShell Execution | 12:33:58 | behavior — powershell.exe (thử `--ps`) |
+| Shellcode API behavior from a signed module | 12:34:58 | behavior — `C:\Users\windows\bun.exe` |
+| Windows.Trojan.Generic | 12:35:01, 12:39:45, 12:51:49 | memory_signature — `bun.exe` (3 alert) |
+| Library Loaded via a CallBack Function | 12:51:47 | behavior — `C:\Program Files\Bun\bun.exe` |
+| Execution from Suspicious Stack Trailing Bytes | 12:51:47 | behavior — `C:\Program Files\Bun\bun.exe` |
+
+Các alert đều có `event.type` chứa `allowed` (detect, không chặn); C2 vẫn ESTABLISHED. Policy được đặt detect thay vì prevent để HFS
+chạy, nên kết luận là EDR **phát hiện được**, không phải "EDR thất bại".
+
+BYOSI tránh được một số rule cụ thể: bỏ PowerShell (`--ps` chỉ bắn 1 alert); chuyển Deno → Bun (rule `Suspicious JavaScript
+Execution via Deno` không bắn; cửa sổ Deno 11:20–11:31Z có 72 alert endpoint, trong đó 7 alert của rule Deno); đưa `bun.exe` vào
+`C:\Program Files\Bun\` (rule signed-module hết bắn; cần quyền admin — token HFS không tự ghi được Program Files). Không
+tránh được: `Windows.Trojan.Generic` (memory signature, 3 alert), `Library Loaded via a CallBack Function` và `Execution from
+Suspicious Stack Trailing Bytes` (12:51Z). Cả ngày 27/12 có 265 alert endpoint (gồm các lần thử msf/meterpreter unsigned, Deno,
+Bun; không cùng cửa sổ).
+
+Vì vậy không thể nói BYOSI "qua mặt EDR": nó chỉ đổi nhóm rule bị bắt; hành vi và bộ nhớ vẫn bị EDR thấy. Dữ liệu 27/12 cho
+thấy EDR phát hiện được chuỗi khi còn license; lần 02/01 chỉ mất alert EDR do license, không phải do kỹ thuật đã né được EDR.
+
+### 4.9.6. Giới hạn
 
 - Nội dung HTTPS không được giải mã; báo cáo chỉ dựa vào DNS, alert và TLS metadata. `zeek.ssl` trong cửa sổ kiểm tra
   không có SNI/JA3 (trường rỗng); SNI `trycloudflare` được ghi nhận qua alert Suricata `... TLS SNI`. Báo cáo không kết
   luận dựa trên JA3.
-- License Elastic trial hết hạn 29/12/2026 → Elastic Defend không có alert; `endpoint.events` dừng ở 06:57:34Z, không phủ
-  chuỗi bắt đầu 06:58:11Z; Elastic Agent vẫn gửi log. Không thể đánh giá khả năng phát hiện của EDR khi còn license.
+- License Elastic trial hết hạn 29/12/2026 → lần 02/01 Elastic Defend không có alert; `endpoint.events` dừng ở 06:57:34Z,
+  không phủ chuỗi bắt đầu 06:58:11Z; Elastic Agent vẫn gửi log. Đánh giá EDR/evasion dùng dữ liệu 27/12/2026 khi license
+  còn hiệu lực (4.9.5).
 - DNS server `192.168.100.1` của host không phản hồi; Windows phân giải tên qua `192.168.182.2` (VMnet8). Cảm biến vẫn thấy
   các truy vấn DNS gửi tới `.100.1` phát ra trên VMnet2 (26 alert) nhưng không thấy phản hồi. Muốn thấy đủ DNS và TLS trên
   VMnet2 cần DNS server hoạt động trên dải này.
-- Discovery đã chạy ở lần 1 (screenshot, whoami, bofbelt, download 1 file); exfil dữ liệu lớn chưa chạy.
+- Discovery đã chạy ở cả hai lần (screenshot, whoami, bofbelt, download file); exfil dữ liệu lớn chưa chạy. Lần 1 tải
+  `bun_loader.js`; lần 2 tải `desktop.ini` (282 B).
 - Kịch bản không đo trường hợp C2 đi qua Cloudflare tunnel; lần chạy này C2 Havoc là HTTPS trực tiếp. Khi C2 nằm sau
   Cloudflare, dự kiến cảm biến chỉ thấy SNI/cert Cloudflare, không thấy chứng chỉ Havoc.
 
@@ -210,6 +247,12 @@ phản hồi. Cần bảo đảm traffic đi qua sensor và giữ cả telemetry
 - Ảnh 4.9-1…4 là lần chạy 1; ảnh 4.9-5…8 là lần chạy 2. Agent 37FAD510 của lần 2 chưa có ảnh client Havoc — xác nhận
   bằng teamserver log/DB: HostBind/Hosts 172.22.72.179, PortBind/PortConn 443, `bun.exe` PID 8828, đăng ký 07:02:49Z,
   `whoami` BOF 07:02:57Z.
+- Lần 2: `bofbelt` 07:03:02Z (Win10 Education 19045, `EnableLUA=1`, `ConsentPromptBehaviorAdmin=5`, AV/EDR Windows
+  Defender + Elastic Security, NIC .182.130/.100.130); `screenshot` 07:03:59Z; download `desktop.ini` 282 B lúc 07:28:09Z.
+  Process list của `bofbelt` có `hfs.exe` 11984, `cmd.exe` 4684 (`stage.bat --bg`), `bun.exe` 8828. BOF chạy inline
+  (`COMMAND_INLINEEXECUTE`) nên không có process create trong Sysmon.
+- Lần 1: `bofbelt help` 11:14:14, `bofbelt` (BOF) 11:17:22; bản nháp cũ ghi nhầm 11:14:14 và "IsLocalAdmin" — đã sửa theo
+  log (whoami xác nhận user windows thuộc `BUILTIN\Administrators`, High Mandatory Level).
 - Cấu hình C2: listener đang dùng là `meow` — HTTPS `https://172.22.72.179:443` (Hosts = 172.22.72.179), tức C2
   **trực tiếp**, không phải tunnel. Staging mới là `https://completed-instantly-plenty-sydney.trycloudflare.com`. Bản nháp
   cũ ghi C2 qua Cloudflare tunnel là không khớp với cấu hình/alert hiện tại và đã được sửa trong mục 4.9.
@@ -218,6 +261,10 @@ phản hồi. Cần bảo đảm traffic đi qua sensor và giữ cả telemetry
   cmd 36FFFAB256A48C6FB76A4D1199193195E7707E9019414AC87572C3DBC810BC6C;
   curl 00CF4D4700642EE5D0B3496A2F9720714249A2DDC49B59A55A03F2047EB6F40C;
   bun 19C7F6A954E07AF88D7BD7DBBEF6FC8F77A361A2DBD0D1D96F45CB45D0734E.
-- Elastic: `endpoint.events` 1.261 event (06:45–07:15Z), event cuối 06:57:34Z; Elastic Defend alerts = 0; bản ghi
+- Elastic (lần 02/01): `endpoint.events` 1.261 event (06:45–07:15Z), event cuối 06:57:34Z; Elastic Defend alerts = 0; bản ghi
   `elastic_agent` mới nhất 07:17:45Z. DNS `.100.1` timeout (nslookup), `.182.2` phân giải được; 26 alert DNS trên ảnh.
+- EDR/evasion (27/12/2026, trước khi license hết hạn): Elastic Defend 9.4.5, policy detect; 12:20–12:55Z = 7 alert/5 rule
+  (nguồn ES `.ds-logs-endpoint.alerts-*`; event.type allowed); Deno 11:20–11:31Z = 72 alert endpoint, trong đó 7 alert rule
+  Deno; cả ngày 27/12 = 265 alert. Nguồn: `evidence/s7-elastic-evasion.md`, `s7-findings.md` §5. Chỉ dùng host telemetry
+  27/12 cho evasion; không trộn số liệu network 27/12 vào 4.9.
 - Snapshot ổn định đã tạo: Windows 10 và Security Onion `S7-TLS-ready-2027-01-02` (host NAT không nằm trong snapshot).
