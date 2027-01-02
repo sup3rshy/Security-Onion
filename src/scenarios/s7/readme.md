@@ -202,9 +202,11 @@ hash của các API ntdll (`LdrLoadDll`, `NtAllocateVirtualMemory`, `NtCreateThr
 không phải rule hành vi; event.type `["info","start","allowed"]` (detect, không chặn). Muốn né phải làm <4 hằng số
 xuất hiện (sửa/rebuild Demon), dùng payload khác, hoặc sleep obfuscation — ẩn console không ảnh hưởng.
 
-Ảnh bằng chứng (02/01/2027, tunnel): `evidence/s7-03-poc.png` (PoC), `s7-04-flow.png` (log staging),
-`s7-05-session-download.png` (Havoc client + screenshot), `s7-06-whoami.png` (session 34F90928 + whoami),
-`s7-07-so-alerts.png` (SO Alerts 1 giờ: 89 alert / 6 nhóm — CVE-2024-23692 24, Rejetto response 25, …).
+Ảnh bằng chứng: `evidence/s7-03-poc.png` (PoC), `s7-04-flow.png` (log staging),
+`s7-05-session-download.png` (Havoc client + screenshot), `s7-06-whoami.png` (session 34F90928 + whoami) — lần chạy 1;
+`s7-07-so-alerts.png` (SO Alerts 1 giờ: 89 alert / 6 nhóm — lần 1, VMnet8);
+`s7-08-so-alerts-tls.png` (lần chạy TLS: 106 alert / 7 nhóm, 40 Critical/High; 3 Havoc TLS; 18+18 TLS SNI);
+`s7-09-hunt-sysmon-cmd.png`, `s7-10-hunt-sysmon-curl.png`, `s7-11-hunt-sysmon-bun.png` (Hunt Sysmon lần chạy TLS).
 
 ## 9. Bằng chứng (cửa sổ 12:20–12:55Z, 2026-12-27)
 
