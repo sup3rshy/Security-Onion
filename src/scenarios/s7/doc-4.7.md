@@ -25,12 +25,9 @@ Kỹ thuật ATT&CK: **T1190 — Exploit Public-Facing Application**; **T1059.00
 
 Lab dùng hai dải: **VMnet2** `192.168.100.0/24` — nơi cổng bắt gói `ens224` của cảm biến nhìn thấy mọi gói tin; và **VMnet8** `192.168.182.0/24` — nạn nhân dùng NIC này để tới Fleet/Elasticsearch và tới `192.168.182.10` (không đi qua cảm biến).
 
-Kẻ tấn công không phải một VM riêng mà là **WSL2 trên chính máy host**; WSL nằm sau NAT nên trên VMnet2 mọi lưu lượng tấn công và C2 đều xuất hiện với địa chỉ nguồn **192.168.100.1** (adapter VMnet2 của host). Hai cổng chuyển tiếp được bật trên host:
+Kẻ tấn công không phải một VM riêng mà là **WSL2 trên chính máy host**; WSL nằm sau NAT nên khi nạn nhân đi vào VMnet2 thì source là **192.168.100.1** (adapter VMnet2 của host).
 
-    netsh interface portproxy add v4tov4 listenaddress=192.168.100.1 listenport=443  connectaddress=172.22.72.179 connectport=443
-    netsh interface portproxy add v4tov4 listenaddress=192.168.100.1 listenport=8080 connectaddress=172.22.72.179 connectport=8080
-
-và firewall cho phép TCP 443, 8080 từ `192.168.100.0/24`. Nhờ vậy nạn nhân gọi được `192.168.100.1:443` (C2) và `:8080` (staging) dù WSL không có địa chỉ trên VMnet2.
+Ở bản chạy ghi số liệu 27/12, nạn nhân gọi staging/C2 qua **portproxy** của host (443 và 8080 → `172.22.72.179`) kèm firewall mở TCP 443, 8080 từ `192.168.100.0/24`. Ở bản 02/01/2027, hạ tầng tấn công được public qua **Cloudflare Quick Tunnel** — staging `cloudflared tunnel --url http://localhost:8080` và C2 `cloudflared tunnel --url https://172.22.72.179:443`; nạn nhân tải file từ `https://<staging>.trycloudflare.com` và Demon kết nối `Hosts` = hostname tunnel C2 (PortBind/PortConn 443). Khi đó không cần portproxy, nhưng traffic nạn nhân → Cloudflare đi theo default route **VMnet8 (NAT)** nên **không qua `ens224`** — cảm biến không thấy phần tải file + C2 qua tunnel.
 
 #### 4.7.2.2. Mô hình triển khai
 
@@ -57,7 +54,7 @@ Cài HFS 2.3m, chạy cổng 80 dưới user `windows`, bật "Server" và mở 
 
 #### 4.7.3.2. Hạ tầng tấn công
 
-Trên WSL: Havoc teamserver; listener loại HTTPS với **Hosts = 192.168.100.1**, bind `0.0.0.0`, **PortBind = PortConn = 443**. Sinh **Demon shellcode (x64)** từ listener đó (SHA256 `cc34518e…`; shellcode chứa chuỗi `192.168.100.1`, không còn domain cũ). Staging HTTP 8080 phục vụ: `bun.exe` (162.563.160 B, bản chính thức v1.5.0, Authenticode ký bởi DigiCert/Codeblog CORP), `bun_loader.js`, `run_bun.bat`, `stage.bat`, `demon.x64.bin` (101.375 B).
+Trên WSL: Havoc teamserver; listener loại HTTPS, **PortBind = PortConn = 443**. Ở bản 27/12 Hosts = `192.168.100.1` (qua portproxy); ở bản 02/01/2027 Hosts = hostname tunnel C2 (`https://<c2>.trycloudflare.com`) và staging đi qua tunnel `http://localhost:8080`. Sinh **Demon shellcode (x64)** từ listener (bản dùng cho số liệu 27/12: SHA256 `cc34518e…`), XOR bằng `scripts/xor_pack.py` (key `S7K3y-2026`) → `demon.x64.bin.xor`. Staging phục vụ: `bun.exe` (162.563.160 B, v1.5.0, Authenticode Codeblog CORP), `bun_loader.js`, `run_bun.bat`, `stage.bat`, `demon.x64.bin.xor`. Trong `stage.bat` chỉ có **một biến** `BASE` (URL tunnel staging) cần sửa mỗi lần tạo tunnel; `bun_loader.js` nhận URL shellcode qua `process.argv[2]`; `stage.bat` tự detach (`--bg`), có chống chạy chồng + tự xoá lock quá 120s.
 
 *Hình 4.7-1: Cấu hình listener Havoc — Hosts = 192.168.100.1, PortBind/PortConn = 443 (evidence/s7-01-havoc-listener.png).*
 
@@ -181,6 +178,8 @@ diễn biến từng phút ghi ở `evidence/s7-elastic-evasion.md`.
 - Attacker là WSL2 sau NAT nên source IP trên VMnet2 là `192.168.100.1` (host) — không phải IP "attacker"; ba session Havoc hiển thị External `172.22.64.1` (NAT của WSL).
 - Kịch bản dừng ở session C2; discovery/exfil chưa chạy.
 - Lần chạy thử `--ps` (powershell -enc) tạo alert `Suspicious PowerShell Execution` — đã bỏ, mặc định dùng `cmd /c`.
+- Số liệu mạng ở 4.7.4 là bản chạy portproxy 27/12. Bản 02/01/2027 dùng Cloudflare tunnel: traffic tải file + C2 đi qua VMnet8 nên cảm biến **không thấy**, chỉ còn request khai thác HFS (attacker gọi `192.168.100.130` qua VMnet2); muốn SO thấy lại phải dùng portproxy hoặc cho victim ra Internet qua VMnet2.
+- Trên host có lúc mất listener portproxy (iphlpsvc) → nạn nhân không tải được file (PoC "không ổn định"); đã thêm retry cho curl và guard cho `stage.bat`.
 - Số alert Suricata/Zeek trong cửa sổ gồm cả các lần thử/sửa PoC (12:29–12:34); không phải một lần chạy sạch.
 
 ## Ghi chú cho người duyệt (không đưa vào báo cáo)
