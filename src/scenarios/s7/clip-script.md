@@ -50,10 +50,10 @@ Chuẩn bị lại cảnh quay (nếu cần quay lại): `taskkill /F /IM bun.ex
 
 ## D. Ảnh tham chiếu trong ghi chú gốc
 
-- `Pasted image 20270102102131.png` — PoC (init)
-- `Pasted image 20270102110449.png` — flow
-- `Pasted image 20270102105939.png` — 10:59:39 (screenshot/download)
-- `Pasted image 20270102111334.png` — 11:13:34 (whoami)
-- `Pasted image 20270102111654.png` — 11:16:54 (bofbelt)
+Đã copy vào `src/scenarios/s7/evidence/`:
 
-Ghi chú: 5 ảnh này là link Obsidian trong file md gốc; **không tìm thấy file ảnh trên máy** — cần copy từ vault Obsidian vào `src/scenarios/s7/evidence/` (hoặc gửi lại) nếu muốn nhúng vào báo cáo.
+- `s7-03-poc.png` — PoC `--show` trả `desktop-a0iftcs\windows` (init)
+- `s7-04-flow.png` — log staging GET stage.bat / bun_loader.js / run_bun.bat / demon.x64.bin.xor
+- `s7-05-session-download.png` — Havoc client: session bun.exe 7116 + screenshot (Elastic Defend)
+- `s7-06-whoami.png` — Havoc console: session 34F90928, screenshot, download bun_loader.js, whoami
+- `s7-07-so-alerts.png` — SO Alerts 1 giờ: 89 alert / 6 nhóm (CVE-2024-23692 24, Rejetto response 25, …)

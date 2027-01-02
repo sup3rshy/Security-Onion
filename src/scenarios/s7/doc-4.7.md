@@ -178,7 +178,7 @@ diễn biến từng phút ghi ở `evidence/s7-elastic-evasion.md`.
 - Attacker là WSL2 sau NAT nên source IP trên VMnet2 là `192.168.100.1` (host) — không phải IP "attacker"; ba session Havoc hiển thị External `172.22.64.1` (NAT của WSL).
 - Discovery đã chạy ngày 02/01/2027 (screenshot, whoami, bofbelt, download 1 file — mục 4.7.4.5); exfil dữ liệu lớn chưa chạy.
 - Lần chạy thử `--ps` (powershell -enc) tạo alert `Suspicious PowerShell Execution` — đã bỏ, mặc định dùng `cmd /c`.
-- Số liệu mạng ở 4.7.4 là bản chạy portproxy 27/12. Bản 02/01/2027 dùng Cloudflare tunnel: traffic tải file + C2 đi qua VMnet8 nên cảm biến **không thấy**, chỉ còn request khai thác HFS (attacker gọi `192.168.100.130` qua VMnet2); muốn SO thấy lại phải dùng portproxy hoặc cho victim ra Internet qua VMnet2.
+- Số liệu mạng ở 4.7.4 là bản chạy portproxy 27/12. Bản 02/01/2027 dùng Cloudflare tunnel: HTTPS tải file + C2 đi qua VMnet8 nên cảm biến **không thấy**; vẫn thấy request khai thác HFS trên VMnet2 và DNS query tới trycloudflare.com (5 alert, evidence/s7-07-so-alerts.png). Muốn SO thấy cả HTTPS thì dùng portproxy hoặc cho victim ra Internet qua VMnet2.
 - Trên host có lúc mất listener portproxy (iphlpsvc) → nạn nhân không tải được file (PoC "không ổn định"); đã thêm retry cho curl và guard cho `stage.bat`.
 - Số alert Suricata/Zeek trong cửa sổ gồm cả các lần thử/sửa PoC (12:29–12:34); không phải một lần chạy sạch.
 
@@ -195,6 +195,20 @@ shell:
 | 11:14:14 | `bofbelt` | Windows 10 Education build 19045 x64; IP 192.168.100.130; `IsLocalAdmin: Yes`; Integrity High; AV/EDR thấy **Windows Defender + Elastic Security**; UAC bật; cửa sổ mở có HFS 2.3m |
 
 Điểm đáng nói: BOF chạy trong tiến trình `bun.exe` nên **không có command line mới trong Sysmon** (không tạo tiến trình con) — đây là giới hạn của Sysmon nếu chỉ trông vào process-create; muốn thấy phải có EDR.
+
+*Hình 4.7-3: PoC HFS — `--show` trả `desktop-a0iftcs\windows` (evidence/s7-03-poc.png).*
+*Hình 4.7-4: Log staging — GET `stage.bat`, `bun_loader.js`, `run_bun.bat`, `demon.x64.bin.xor` từ 172.22.64.1 (evidence/s7-04-flow.png).*
+*Hình 4.7-5: Havoc client — session `bun.exe` PID 7116 healthy, screenshot loot + màn hình nạn nhân (Elastic Defend) (evidence/s7-05-session-download.png).*
+*Hình 4.7-6: Havoc console — session 34F90928, screenshot, download `bun_loader.js` 1,82 kB, `whoami` High Mandatory Level (evidence/s7-06-whoami.png).*
+*Hình 4.7-7: SO Alerts 1 giờ — 89 alert / 6 nhóm: CVE-2024-23692 (24), Rejetto response (25), Python SimpleHTTP banner (17), curl UA to Dotted Quad (16), DNS query trycloudflare.com (5), PowerShell NoProfile (2) (evidence/s7-07-so-alerts.png).*
+
+Alert trên **SO** của lần chạy 02/01/2027 (cửa sổ 1 giờ, 89 alert / 6 nhóm): nhóm mạnh nhất vẫn là
+`ET WEB_SPECIFIC_APPS Rejetto HTTP File Server Template Injection (CVE-2024-23692)` **24** và
+`ET HUNTING Rejetto HTTP File Server Response` **25**; ngoài ra `ET INFO Python SimpleHTTP ServerBanner` 17,
+`ET HUNTING curl User-Agent to Dotted Quad` 16, `ET INFO Observed DNS Query to Commonly Abused Cloudflare Domain
+(trycloudflare.com)` **5** và `ET ATTACK_RESPONSE PowerShell NoProfile Command Received In Powershell Stagers` 2.
+Tức là với tunnel, cảm biến vẫn thấy **DNS query tới trycloudflare.com** (nạn nhân phân giải tên qua NIC VMnet2) và
+request khai thác HFS; còn **HTTPS tới Cloudflare** (tải file, C2) đi VMnet8 nên không có alert tương ứng.
 
 ## Ghi chú cho người duyệt (không đưa vào báo cáo)
 

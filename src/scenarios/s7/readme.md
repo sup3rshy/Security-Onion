@@ -202,6 +202,10 @@ hash của các API ntdll (`LdrLoadDll`, `NtAllocateVirtualMemory`, `NtCreateThr
 không phải rule hành vi; event.type `["info","start","allowed"]` (detect, không chặn). Muốn né phải làm <4 hằng số
 xuất hiện (sửa/rebuild Demon), dùng payload khác, hoặc sleep obfuscation — ẩn console không ảnh hưởng.
 
+Ảnh bằng chứng (02/01/2027, tunnel): `evidence/s7-03-poc.png` (PoC), `s7-04-flow.png` (log staging),
+`s7-05-session-download.png` (Havoc client + screenshot), `s7-06-whoami.png` (session 34F90928 + whoami),
+`s7-07-so-alerts.png` (SO Alerts 1 giờ: 89 alert / 6 nhóm — CVE-2024-23692 24, Rejetto response 25, …).
+
 ## 9. Bằng chứng (cửa sổ 12:20–12:55Z, 2026-12-27)
 
 - Suricata: **193 alert** — 22 CVE-2024-23692, 22 Rejetto response, 52 SimpleHTTP banner, 49 curl UA, 3 Havoc TLS cert, …
