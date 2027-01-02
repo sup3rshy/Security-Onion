@@ -1,7 +1,7 @@
 # Scenario 7 — Web exploitation → BYOSI (Bun) → C2
 
-**Trạng thái (2026-12-27):** đã chạy tới **session C2** (Havoc — 3 session). Discovery/exfil **chưa chạy**.
-Báo cáo: [doc-4.7.md](doc-4.7.md) · Số liệu/truy vấn: [evidence/s7-findings.md](evidence/s7-findings.md) · Né rule Elastic: [evidence/s7-elastic-evasion.md](evidence/s7-elastic-evasion.md)
+**Trạng thái (02/01/2027):** đã chạy lại qua Cloudflare Quick Tunnel; session C2 `34F90928` (`bun.exe` PID 7116); discovery (screenshot, whoami, bofbelt, download 1 file) đã chạy — exfil dữ liệu lớn **chưa chạy**.
+Báo cáo: mục **4.9** theo báo cáo nhóm 02/01/2027 — [doc-4.9-https-visibility.md](doc-4.9-https-visibility.md) · Bản chi tiết: [doc-4.7.md](doc-4.7.md) · Số liệu/truy vấn: [evidence/s7-findings.md](evidence/s7-findings.md) · Né rule Elastic: [evidence/s7-elastic-evasion.md](evidence/s7-elastic-evasion.md)
 
 ## 1. Mục tiêu
 
@@ -11,7 +11,7 @@ Chứng minh Security Onion phát hiện và điều tra được một chuỗi 
 - Nạn nhân: Windows 10 chạy web server **HFS 2.3m** — khai thác bằng SSTI **CVE-2024-23692**.
 - Kẻ tấn công: **Ubuntu 24.04 (WSL2) trên máy host** (không dùng Kali). Sau khi có chỗ đứng, dùng **Bun**
   (binary có chữ ký số — BYOSI) để nạp C2 **Havoc** đang chạy trên WSL.
-- Hậu khai thác: discovery, exfil — **chưa chạy**.
+- Hậu khai thác: discovery đã chạy 02/01 (screenshot, whoami, bofbelt, download 1 file); exfil dữ liệu lớn **chưa chạy**.
 - Người phòng thủ: SOC Alerts → Hunt → PCAP → Detections.
 
 > **Quá trình nâng cấp (v0 → v3):** msf/meterpreter → PoC SSTI tay → Deno → Bun. Đọc
@@ -48,7 +48,7 @@ portproxy, dùng cho bản chạy 02/01/2027 (xem §7).
 | 2 | HFS chạy `cmd /c curl … stage.bat`; tải bun.exe, bun_loader.js, run_bun.bat | `zeek.http` (URI có `cmd=`), `zeek.file` (size/md5), Suricata (SimpleHTTP banner, curl UA, PE download) |
 | 3 | `bun.exe run bun_loader.js` → fetch demon.x64.bin → FFI shellcode → callback | `zeek.http`/`zeek.file` (demon 101.375 B), Sysmon `bun.exe` |
 | 4 | Demon kết nối C2 TLS tới 192.168.100.1:443 | Suricata: 3 alert Havoc TLS cert; `zeek.conn` (443), `zeek.ssl` 3; Havoc 3 session |
-| 5 | Discovery qua C2 (02/01/2027): screenshot, whoami (BOF), bofbelt, download bun_loader.js 1,82 kB | Havoc session check — xem `doc-4.7.md` §4.7.4.5; exfil dữ liệu lớn **chưa chạy** |
+| 5 | Discovery qua C2 (02/01/2027): screenshot, whoami (BOF), bofbelt, download bun_loader.js 1,82 kB | Havoc session check — xem `doc-4.9-https-visibility.md` §4.9.3.4 (chi tiết: `doc-4.7.md` §4.7.4.5); exfil dữ liệu lớn **chưa chạy** |
 | 6 | Hunt từ dashboard | các query ở mục 5 |
 
 ## 4. Tính năng → công nghệ
@@ -92,8 +92,8 @@ event.module: endpoint and event.kind: alert
 | Giai đoạn Deno (thử trước) | chạy 7 lần lúc 11:28Z → 7 alert Deno; đã bỏ, chuyển Bun |
 | Giai đoạn Bun (`scripts/bun_loader.js`, `run_bun.bat`, `stage.bat`) | chạy 3 lần: 12:34, 12:39, 12:51 |
 | C2 session | xong (3 session) |
-| discovery / exfil | **chưa chạy** |
-| doc-4.7 + evidence | xong (đã review) |
+| discovery / exfil | discovery **đã chạy 02/01** (screenshot, whoami, bofbelt, download 1 file); exfil dữ liệu lớn **chưa chạy** |
+| doc-4.7 (chi tiết) + doc-4.9 (mục 4.9 báo cáo 02/01) + evidence | xong |
 
 ## 7. Hạ tầng tấn công (Ubuntu WSL2)
 
@@ -220,4 +220,4 @@ xuất hiện (sửa/rebuild Demon), dùng payload khác, hoặc sleep obfuscati
 - Scenario mới; số đo thực tế 27/12/2026 (cửa sổ 12:20–12:55Z; Deno chạy lúc 11:28Z, ngoài cửa sổ).
 - Attacker là WSL2 trên cùng host nên source IP trên VMnet2 là 192.168.100.1; Havoc hiển thị External 172.22.64.1.
 - Cửa sổ có nhiều lần thử/sửa PoC (7× tải stage.bat khi chưa có `{.break.}`; 3 lần bun; 3 session) — không phải một lần chạy sạch.
-- Discovery/exfil chưa chạy.
+- Discovery đã chạy 02/01 (screenshot, whoami, bofbelt, download 1 file); exfil dữ liệu lớn chưa chạy.

@@ -1,5 +1,9 @@
 # Bản nháp mục 4.7 cho báo cáo (Word): Kịch bản 7 — Khai thác web HFS → BYOSI (Bun) → C2 Havoc
 
+> **Lưu ý (02/01/2027):** báo cáo nhóm hiện có 4.7 = "Phát hiện SYN flood" và 4.8 = "Điều tra lỗi 502 và quản lý case".
+> Phần HTTPS của kịch bản này được viết lại thành **mục 4.9** — xem [doc-4.9-https-visibility.md](doc-4.9-https-visibility.md).
+> File này giữ làm bản chi tiết (truy vấn/evidence); **không dùng số 4.7** khi chèn vào báo cáo.
+
 Bổ sung chương 4. Khung heading: 4.7.1 Mục tiêu, 4.7.2 Ngữ cảnh và Mô hình triển khai, 4.7.3 Quy trình triển khai, 4.7.4 Kết quả và đánh giá. Đánh số 4.7 (4.4 Kịch bản 2, 4.5 Kịch bản 3, 4.6 Kịch bản 4).
 
 Ảnh dùng: `evidence/s7-02-havoc-sessions.png`, `evidence/s7-01-havoc-listener.png`. Số liệu & truy vấn đầy đủ ở `evidence/s7-findings.md`.
